@@ -131,6 +131,7 @@ comando_recarga:
     jal recarregar_bateria
     la $a0, msg_fora_base
     beqz $v0, exibir_resposta
+    jal desenhar_hud            # A recarga muda a barra, mas nao muda o mapa.
     la $a0, msg_recarga
     j exibir_resposta
 
@@ -423,9 +424,9 @@ fim_mover:
 # Bitmap Display do MARS (Tools > Bitmap Display).
 # Configuracao necessaria no painel da ferramenta:
 #   Unit Width in Pixels:  8        Unit Height in Pixels:  8
-#   Display Width:       256        Display Height:       256
+#   Display Width:       512        Display Height:       256
 #   Base address for display: 0x10008000 ($gp)
-# Resultado: tela de 32x32 unidades;
+# Resultado: tela de 64x32 unidades, com mapa a esquerda e painel a direita.
  
 # preencher_ret: preenche um retangulo no bitmap.
 # $a0 = x, $a1 = y, $a2 = largura, $a3 = altura (em unidades), $t9 = cor.
@@ -439,7 +440,7 @@ pr_y:
     addu  $t4, $a0, $a2         # x final
 pr_x:
     bge   $t3, $t4, pr_prox_y
-    sll   $t5, $t1, 5           # y * 32 
+    sll   $t5, $t1, 6           # y * 64
     addu  $t5, $t5, $t3         # + x
     sll   $t5, $t5, 2           # * 4 bytes por unidade
     addu  $t5, $t5, $t0         # endereco do pixel
@@ -452,7 +453,7 @@ pr_prox_y:
 pr_fim:
     jr    $ra
  
-# exibir_mapa_grafico: redesenha a grade 6x6 no Bitmap Display.
+# exibir_mapa_grafico: redesenha o mapa e o painel no Bitmap Display.
 # Cores: '.' cinza claro, '#' cinza escuro, '*' laranja, 'B' verde.
 # O robo e um quadrado vermelho 2x2 centralizado na celula que ocupa.
 exibir_mapa_grafico:
@@ -466,7 +467,7 @@ exibir_mapa_grafico:
  
     li    $a0, 0
     li    $a1, 0
-    li    $a2, 32
+    li    $a2, 64
     li    $a3, 32
     li    $t9, 0x00000000
     jal   preencher_ret
@@ -529,6 +530,7 @@ gl_robo:
     li    $a3, 2
     li    $t9, 0x00DC3232
     jal   preencher_ret
+    jal   desenhar_hud          # Desenha depois do fundo para nao apagar as barras.
  
     lw    $s4, 0($sp)
     lw    $s3, 4($sp)
@@ -537,4 +539,61 @@ gl_robo:
     lw    $s0, 16($sp)
     lw    $ra, 20($sp)
     addiu $sp, $sp, 24
+    jr    $ra
+
+# desenhar_hud: consulta o estado sem alterar as variaveis da simulacao.
+# Barra verde: 1 unidade grafica por energia; barra azul: 24 unidades no total.
+# Usa temporarios apenas entre chamadas e salva $ra em um quadro alinhado.
+desenhar_hud:
+    addiu $sp, $sp, -8
+    sw    $ra, 4($sp)
+
+    # Divisoria entre o mapa e o painel.
+    li    $a0, 31
+    li    $a1, 1
+    li    $a2, 1
+    li    $a3, 29
+    li    $t9, 0x00404040
+    jal   preencher_ret
+
+    # Refaz o fundo de cada barra antes de preencher seu valor atual.
+    li    $a0, 33
+    li    $a1, 8
+    li    $a2, 30
+    li    $a3, 4
+    li    $t9, 0x00404040
+    jal   preencher_ret
+
+    li    $a0, 33
+    li    $a1, 20
+    li    $a2, 24
+    li    $a3, 4
+    li    $t9, 0x00404040
+    jal   preencher_ret
+
+    li    $a0, 33
+    li    $a1, 8
+    lw    $a2, bateria
+    li    $a3, 4
+    li    $t9, 0x0050C850
+    jal   preencher_ret
+
+    # Com oito sujeiras, cada limpeza preenche tres unidades da barra azul.
+    lw    $t0, limpas
+    lw    $t1, sujeirasRestantes
+    addu  $t1, $t0, $t1
+    li    $a2, 24               # Sem sujeiras no total, a limpeza esta completa.
+    beqz  $t1, hud_progresso
+    mul   $t0, $t0, 24
+    div   $t0, $t1
+    mflo  $a2
+hud_progresso:
+    li    $a0, 33
+    li    $a1, 20
+    li    $a3, 4
+    li    $t9, 0x000096DC
+    jal   preencher_ret
+
+    lw    $ra, 4($sp)
+    addiu $sp, $sp, 8
     jr    $ra
