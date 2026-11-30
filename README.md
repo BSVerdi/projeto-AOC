@@ -174,25 +174,27 @@ Clique em **Connect to MIPS**; o botão passa a indicar **Disconnect from MIPS**
 | Bateria entre 1 e 5, barra superior | Âmbar — `#FFC107` |
 | Progresso da limpeza, barra inferior | Azul — `#0096DC` |
 | Parte não preenchida das barras e divisória | Cinza escuro — `#404040` |
-| Evento neutro, faixa entre as barras | Preto — `#000000` |
-| Movimento bloqueado por parede ou borda | Laranja — `#FFA500` |
-| Recarga realizada | Verde-água — `#00C8B4` |
-| Vitória | Verde — `#50C850` |
-| Derrota | Vermelho — `#DC3232` |
+| `PRONTO`, sem aviso ativo | Fundo preto; texto branco |
+| `TRAVADO`, parede ou borda | Fundo laranja — `#FFA500`; texto preto |
+| `RECARGA`, energia restaurada | Fundo verde-água — `#00C8B4`; texto preto |
+| `VITORIA`, limpeza completa e retorno à base | Fundo verde — `#50C850`; texto preto |
+| `DERROTA`, energia esgotada fora da base | Fundo vermelho — `#DC3232`; texto branco |
 
-![Mapa e painel iniciais na ferramenta Bitmap Display do MARS](docs/evidencias/gui-03/inicial.png)
+![Mapa e HUD com rótulos, números e estado na ferramenta Bitmap Display do MARS](docs/evidencias/gui-03.5/inicial.png)
 
-O mapa ocupa a esquerda; o painel ocupa a direita, separado por uma linha cinza. A barra superior tem capacidade de 30 unidades gráficas: cada movimento válido reduz uma unidade e uma recarga autorizada restaura a barra imediatamente. Ela fica âmbar enquanto a bateria estiver entre 1 e 5; esse aviso não muda as regras de energia. A barra azul inferior tem capacidade de 24 unidades: cada uma das oito sujeiras efetivamente limpas preenche três unidades. Revisitar uma célula limpa não aumenta o progresso. O cinza indica a capacidade ainda não preenchida; com bateria zero, toda a barra superior fica cinza.
+O mapa ocupa a esquerda; o painel ocupa a direita, separado por uma linha cinza. No topo, `BAT` identifica a bateria, com o valor atual sobre a capacidade, como `30/30` ou `5/30`. Na parte inferior, `LIM` identifica a limpeza, com valores de `0/8` a `8/8`. A caixa central mostra o estado por uma palavra, sem depender apenas da cor.
+
+A barra de bateria tem capacidade de 30 unidades gráficas: cada movimento válido reduz uma unidade e uma recarga autorizada restaura a barra imediatamente. Ela fica âmbar enquanto a bateria estiver entre 1 e 5; esse aviso não muda as regras de energia. A barra azul de limpeza tem capacidade de 24 unidades: cada uma das oito sujeiras efetivamente limpas preenche três unidades. As larguras diferentes preservam essas escalas exatas; os números indicam os valores de cada uma. Revisitar uma célula limpa não aumenta o progresso. O cinza indica a capacidade ainda não preenchida; com bateria zero, toda a barra superior fica cinza e o número mostra `0/30`.
 
 O mapa e o painel aparecem ao iniciar e são redesenhados após cada movimento válido, incluindo a limpeza automática e o movimento que encerra a missão. O robô é um quadrado vermelho centralizado na célula, preservando a cor da base ou do piso ao redor. Ao sair de uma célula suja que acabou de limpar, seu fundo fica cinza claro. A recarga atualiza apenas o painel. Bloqueios não redesenham o mapa nem as barras: alteram somente a faixa de eventos.
 
-A faixa entre as barras começa preta. Bloqueio por parede ou borda mostra laranja; recarga aceita mostra verde-água. O próximo movimento válido limpa o aviso, e outro bloqueio ou recarga pode substituí-lo. Consultas, entradas inválidas, recargas rejeitadas e tentativas sem energia preservam o último aviso. A falta de energia não gera aviso de colisão. Vitória e derrota mostram a cor correspondente depois do desenho final, que permanece visível após o encerramento. `Q` mantém a última imagem, sem aviso próprio.
+A caixa entre as barras começa em `PRONTO`. Bloqueio por parede ou borda mostra `TRAVADO`; recarga aceita mostra `RECARGA`. O próximo movimento válido volta a `PRONTO`, salvo se encerrar a missão em `VITORIA` ou `DERROTA`. Consultas, entradas inválidas, recargas rejeitadas e tentativas sem energia preservam o último aviso. A falta de energia não gera aviso de colisão. O estado final permanece visível após o encerramento. `Q` mantém a última imagem, sem aviso próprio.
 
-A visualização depende das dimensões e do endereço acima. Não há títulos ou números desenhados, animações, temporizadores, sons ou controles gráficos. Use `E` para consultar os valores numéricos exatos e o console para ler as mensagens. O programa também funciona quando a ferramenta está fechada.
+A visualização depende das dimensões e do endereço acima. A fonte é pequena e limitada às letras, dígitos e separador usados pelo painel, sem acentos ou minúsculas. Não há animações, temporizadores, sons ou controles gráficos. Use `E` para consultar também coordenadas, sujeiras restantes e percentual de limpeza. O programa continua funcionando pelo console quando a ferramenta está fechada.
 
 ## Validação e limitações
 
-A GUI-01 validou o mapa gráfico e a GUI-02 acrescentou o painel. Na GUI-03, passaram 18 execuções na ferramenta original do MARS em janela no Linux, verificações de memória e registradores e a repetição dos 21 cenários do núcleo com o Bitmap Display fechado. As imagens, os resultados e a distinção entre testes visuais e verificações de memória estão em [docs/testes.md](docs/testes.md). O percurso manual completo pela IDE e a execução em Windows permanecem pendentes.
+A GUI-01 validou o mapa, a GUI-02 acrescentou as barras e a GUI-03, os avisos. Na GUI-03.5, passaram 26 execuções na ferramenta original do MARS em janela no Linux, ensaios da fonte, dos números e das convenções MIPS e os 21 cenários do núcleo. As mensagens foram inspecionadas no tamanho nativo e em cópias de análise em escala de cinza. As imagens, os resultados e as limitações estão em [docs/testes.md](docs/testes.md). O percurso manual completo pela IDE, a execução em Windows e testes com usuários permanecem pendentes.
 
 O mapa é fixo, o controle é manual e não há previsão de energia para retorno ou reinício interno da missão.
 
@@ -212,7 +214,8 @@ projeto-AOC/
     └── evidencias/
         ├── gui-01/  # validação do mapa gráfico
         ├── gui-02/  # painel de bateria e progresso
-        └── gui-03/  # avisos de energia e eventos
+        ├── gui-03/  # avisos de energia e eventos
+        └── gui-03.5/  # rótulos, valores e mensagens no HUD
 ```
 
 `robo.asm` contém o fluxo principal, os comandos e os procedimentos. `mapa.asm` define o ambiente e o estado da simulação. A [ficha técnica](docs/ficha-tecnica.md) explica estruturas, registradores e procedimentos; os [testes](docs/testes.md) apresentam entradas e resultados; o [registro de uso de IA](docs/uso-ia.md) descreve o apoio recebido e sua verificação.

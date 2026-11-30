@@ -24,6 +24,46 @@ msg_vitoria: .asciiz "Vitoria! Todas as sujeiras foram limpas e o robo voltou a 
 msg_derrota: .asciiz "Derrota! A bateria esgotou fora da base.\n"
 entrada:     .space 64
 
+# Textos do HUD e fonte minima: somente os 26 simbolos usados pelo painel.
+hud_bat:     .asciiz "BAT"
+hud_lim:     .asciiz "LIM"
+hud_maximo:  .asciiz "/30"
+hud_pronto:  .asciiz "PRONTO"
+hud_travado: .asciiz "TRAVADO"
+hud_recarga: .asciiz "RECARGA"
+hud_vitoria: .asciiz "VITORIA"
+hud_derrota: .asciiz "DERROTA"
+fonte_chaves: .asciiz "0123456789/ABCDEGILMNOPRTV"
+# Cinco bytes por caractere, um por linha. Bits 2, 1 e 0: esquerda para direita.
+# Exemplo: a linha 7 (111 em binario) acende as tres unidades do caractere.
+fonte_linhas:
+    .byte 7, 5, 5, 5, 7        # 0
+    .byte 2, 6, 2, 2, 7        # 1
+    .byte 7, 1, 7, 4, 7        # 2
+    .byte 7, 1, 7, 1, 7        # 3
+    .byte 5, 5, 7, 1, 1        # 4
+    .byte 7, 4, 7, 1, 7        # 5
+    .byte 7, 4, 7, 5, 7        # 6
+    .byte 7, 1, 2, 2, 2        # 7
+    .byte 7, 5, 7, 5, 7        # 8
+    .byte 7, 5, 7, 1, 7        # 9
+    .byte 1, 1, 2, 4, 4        # /
+    .byte 2, 5, 7, 5, 5        # A
+    .byte 6, 5, 6, 5, 6        # B
+    .byte 7, 4, 4, 4, 7        # C
+    .byte 6, 5, 5, 5, 6        # D
+    .byte 7, 4, 6, 4, 7        # E
+    .byte 7, 4, 5, 5, 7        # G
+    .byte 7, 2, 2, 2, 7        # I
+    .byte 4, 4, 4, 4, 7        # L
+    .byte 5, 7, 7, 5, 5        # M
+    .byte 5, 7, 7, 7, 5        # N
+    .byte 7, 5, 5, 5, 7        # O
+    .byte 7, 5, 7, 4, 4        # P
+    .byte 6, 5, 6, 5, 5        # R
+    .byte 7, 2, 2, 2, 2        # T
+    .byte 5, 5, 5, 5, 2        # V
+
 .text
 .globl main
 main:
@@ -540,6 +580,8 @@ gl_robo:
     li    $t9, 0x00DC3232
     jal   preencher_ret
     jal   desenhar_hud          # Desenha depois do fundo para nao apagar as barras.
+    li    $a0, 0
+    jal   desenhar_feedback     # Todo redesenho completo volta ao estado PRONTO.
  
     lw    $s4, 0($sp)
     lw    $s3, 4($sp)
@@ -574,7 +616,7 @@ desenhar_hud:
     jal   preencher_ret
 
     li    $a0, 33
-    li    $a1, 20
+    li    $a1, 27
     li    $a2, 24
     li    $a3, 4
     li    $t9, 0x00404040
@@ -602,46 +644,234 @@ hud_bateria:
     mflo  $a2
 hud_progresso:
     li    $a0, 33
-    li    $a1, 20
+    li    $a1, 27
     li    $a3, 4
     li    $t9, 0x000096DC
     jal   preencher_ret
+
+    # Limpa os dois cabecalhos, incluindo o espaco de uma dezena que desapareceu.
+    li    $a0, 33
+    li    $a1, 1
+    li    $a2, 31
+    li    $a3, 5
+    li    $t9, 0
+    jal   preencher_ret
+    li    $a0, 33
+    li    $a1, 21
+    li    $a2, 31
+    li    $a3, 5
+    jal   preencher_ret
+
+    li    $a0, 33
+    li    $a1, 1
+    la    $a2, hud_bat
+    li    $t9, 0x00FFFFFF
+    jal   desenhar_texto
+    li    $a0, 51               # Bateria alinhada antes do separador em x=53.
+    li    $a1, 1
+    lw    $a2, bateria
+    jal   desenhar_numero
+    li    $a0, 53
+    li    $a1, 1
+    la    $a2, hud_maximo
+    jal   desenhar_texto
+
+    li    $a0, 33
+    li    $a1, 21
+    la    $a2, hud_lim
+    jal   desenhar_texto
+    li    $a0, 55
+    li    $a1, 21
+    lw    $a2, limpas
+    jal   desenhar_numero
+    li    $a0, 57
+    li    $a1, 21
+    li    $a2, '/'
+    jal   desenhar_caractere
+    li    $a0, 63
+    li    $a1, 21
+    lw    $a2, limpas
+    lw    $t0, sujeirasRestantes
+    addu  $a2, $a2, $t0         # O mapa atual tem oito sujeiras no total.
+    jal   desenhar_numero
 
     lw    $ra, 4($sp)
     addiu $sp, $sp, 8
     jr    $ra
 
 # desenhar_feedback: $a0 = 0 neutro, 1 bloqueio, 2 recarga, 3 vitoria, 4 derrota.
-# Preenche apenas a area entre as barras; nao altera o estado nem $v0.
-# Preserva $ra em um quadro alinhado e nao usa registradores $s.
+# Desenha texto e fundo entre as barras; nao altera o estado nem $v0.
+# Salva $ra e os registradores $s usados para manter texto, posicao e cor.
 desenhar_feedback:
-    addiu $sp, $sp, -8
-    sw    $ra, 4($sp)
+    addiu $sp, $sp, -16
+    sw    $ra, 12($sp)
+    sw    $s0, 8($sp)
+    sw    $s1, 4($sp)
+    sw    $s2, 0($sp)
 
+    la    $s0, hud_pronto
+    li    $s1, 36               # Seis letras: largura 23, centralizada na caixa.
+    li    $s2, 0x00FFFFFF
     li    $t9, 0x00000000       # Neutro ou codigo desconhecido: fundo preto.
     beq   $a0, 1, feedback_bloqueio
     beq   $a0, 2, feedback_recarga
     beq   $a0, 3, feedback_vitoria
     beq   $a0, 4, feedback_derrota
-    j     feedback_preencher
+    j     feedback_caixa
 feedback_bloqueio:
+    la    $s0, hud_travado
     li    $t9, 0x00FFA500
-    j     feedback_preencher
+    j     feedback_claro
 feedback_recarga:
+    la    $s0, hud_recarga
     li    $t9, 0x0000C8B4
-    j     feedback_preencher
+    j     feedback_claro
 feedback_vitoria:
+    la    $s0, hud_vitoria
     li    $t9, 0x0050C850
-    j     feedback_preencher
+    j     feedback_claro
 feedback_derrota:
+    la    $s0, hud_derrota
     li    $t9, 0x00DC3232
-feedback_preencher:
+    li    $s1, 34
+    j     feedback_caixa
+feedback_claro:
+    # Sete letras ocupam 27 unidades. Nos fundos claros, usa texto preto.
+    li    $s1, 34
+    li    $s2, 0
+feedback_caixa:
     li    $a0, 33
-    li    $a1, 14
+    li    $a1, 13
     li    $a2, 30
-    li    $a3, 4
+    li    $a3, 7
     jal   preencher_ret
 
-    lw    $ra, 4($sp)
-    addiu $sp, $sp, 8
+    move  $a0, $s1
+    li    $a1, 14
+    move  $a2, $s0
+    move  $t9, $s2
+    jal   desenhar_texto
+
+    lw    $s2, 0($sp)
+    lw    $s1, 4($sp)
+    lw    $s0, 8($sp)
+    lw    $ra, 12($sp)
+    addiu $sp, $sp, 16
+    jr    $ra
+
+# desenhar_caractere: $a0=x, $a1=y, $a2=ASCII, $t9=cor. Desenha somente os bits 1.
+# O chamador prepara o fundo. Simbolos ausentes da fonte nao desenham nada.
+# preencher_ret preserva $t9; os valores que precisam sobreviver ficam em $s.
+desenhar_caractere:
+    addiu $sp, $sp, -32
+    sw    $ra, 24($sp)
+    sw    $s0, 20($sp)
+    sw    $s1, 16($sp)
+    sw    $s2, 12($sp)
+    sw    $s3, 8($sp)
+    sw    $s4, 4($sp)
+    sw    $s5, 0($sp)
+    move  $s0, $a0
+    move  $s1, $a1
+    la    $t0, fonte_chaves
+    li    $t1, 0
+car_busca:
+    lbu   $t2, 0($t0)
+    beqz  $t2, car_fim
+    beq   $t2, $a2, car_encontrado
+    addiu $t0, $t0, 1
+    addiu $t1, $t1, 1
+    j     car_busca
+car_encontrado:
+    mul   $t1, $t1, 5
+    la    $s2, fonte_linhas
+    addu  $s2, $s2, $t1
+    li    $s3, 5
+car_linha:
+    lbu   $s5, 0($s2)
+    li    $s4, 0
+car_coluna:
+    li    $t0, 4                # Mascara 100, depois 010 e 001.
+    srlv  $t0, $t0, $s4
+    and   $t0, $t0, $s5
+    beqz  $t0, car_proxima_coluna
+    addu  $a0, $s0, $s4
+    move  $a1, $s1
+    li    $a2, 1
+    li    $a3, 1
+    jal   preencher_ret
+car_proxima_coluna:
+    addiu $s4, $s4, 1
+    blt   $s4, 3, car_coluna
+    addiu $s2, $s2, 1
+    addiu $s1, $s1, 1
+    addiu $s3, $s3, -1
+    bnez  $s3, car_linha
+car_fim:
+    lw    $s5, 0($sp)
+    lw    $s4, 4($sp)
+    lw    $s3, 8($sp)
+    lw    $s2, 12($sp)
+    lw    $s1, 16($sp)
+    lw    $s0, 20($sp)
+    lw    $ra, 24($sp)
+    addiu $sp, $sp, 32
+    jr    $ra
+
+# desenhar_texto: $a0=x, $a1=y, $a2=string terminada em NUL, $t9=cor.
+# Avanca quatro unidades: tres do caractere e uma de separacao.
+desenhar_texto:
+    addiu $sp, $sp, -16
+    sw    $ra, 12($sp)
+    sw    $s0, 8($sp)
+    sw    $s1, 4($sp)
+    sw    $s2, 0($sp)
+    move  $s0, $a0
+    move  $s1, $a1
+    move  $s2, $a2
+texto_proximo:
+    lbu   $a2, 0($s2)
+    beqz  $a2, texto_fim
+    move  $a0, $s0
+    move  $a1, $s1
+    jal   desenhar_caractere
+    addiu $s0, $s0, 4
+    addiu $s2, $s2, 1
+    j     texto_proximo
+texto_fim:
+    lw    $s2, 0($sp)
+    lw    $s1, 4($sp)
+    lw    $s0, 8($sp)
+    lw    $ra, 12($sp)
+    addiu $sp, $sp, 16
+    jr    $ra
+
+# desenhar_numero: $a0=x da borda direita, $a1=y, $a2=valor de 0 a 99, $t9=cor.
+# O HUD usa 0..30 e 0..8. Nao imprime zero a esquerda nem altera o valor original.
+desenhar_numero:
+    addiu $sp, $sp, -16
+    sw    $ra, 12($sp)
+    sw    $s0, 8($sp)
+    sw    $s1, 4($sp)
+    sw    $s2, 0($sp)
+    move  $s0, $a0
+    move  $s1, $a1
+    li    $t0, 10
+    div   $a2, $t0
+    mflo  $s2                  # Guarda a dezena antes da chamada aninhada.
+    mfhi  $t1
+    addiu $a2, $t1, '0'
+    addiu $a0, $s0, -2
+    jal   desenhar_caractere
+    beqz  $s2, numero_fim
+    addiu $a0, $s0, -6
+    move  $a1, $s1
+    addiu $a2, $s2, '0'
+    jal   desenhar_caractere
+numero_fim:
+    lw    $s2, 0($sp)
+    lw    $s1, 4($sp)
+    lw    $s0, 8($sp)
+    lw    $ra, 12($sp)
+    addiu $sp, $sp, 16
     jr    $ra

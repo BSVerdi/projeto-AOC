@@ -2,9 +2,9 @@
 
 ## Ambiente e evidências
 
-Este documento consolida os testes de integração e regressão executados em 30/11/2026. Os cenários do Incremento 07 correspondem ao núcleo em `e4f5362`; o Incremento 08 consolidou os registros. A seção GUI-01 acrescenta a validação da versão gráfica em `02c6e98`, que contém o commit `4b34097`. A GUI-02 registra a ampliação para 512×256 e o painel de indicadores, desenvolvidos a partir de `61f4a3a`. A GUI-03 acrescenta os avisos visuais, desenvolvidos a partir de `086a77b`.
+Este documento consolida os testes de integração e regressão executados em 30/11/2026. Os cenários do Incremento 07 correspondem ao núcleo em `e4f5362`; o Incremento 08 consolidou os registros. A GUI-01 validou o mapa gráfico em `02c6e98`; a GUI-02 ampliou o display e acrescentou o painel a partir de `61f4a3a`; a GUI-03 acrescentou avisos a partir de `086a77b`. A GUI-03.5 inclui rótulos, números e mensagens, desenvolvidos a partir de `f97ddd4`.
 
-As execuções do núcleo ocorreram no MARS 4.5 por terminal no Linux. O ambiente de revisão é Ubuntu 24.04, com OpenJDK 21.0.13.1. Foram utilizadas pseudoinstruções, delayed branching desabilitado e montagem conjunta de `robo.asm` e `mapa.asm`. O Bitmap Display foi exercitado adicionalmente em janela nas etapas GUI-01, GUI-02 e GUI-03; instalação em máquina nova e percurso manual completo pela IDE permanecem pendentes.
+As execuções do núcleo ocorreram no MARS 4.5 por terminal no Linux. O ambiente de revisão é Ubuntu 24.04, com OpenJDK 21.0.13.1. Foram utilizadas pseudoinstruções, delayed branching desabilitado e montagem conjunta de `robo.asm` e `mapa.asm`. O Bitmap Display foi exercitado adicionalmente em janela nas etapas GUI-01, GUI-02, GUI-03 e GUI-03.5; instalação em máquina nova e percurso manual completo pela IDE permanecem pendentes.
 
 Para reproduzir no Linux, após a preparação descrita no [README](../README.md), execute da raiz do repositório:
 
@@ -63,7 +63,7 @@ Uma cópia instrumentada de `tentar_mover` foi executada no MARS com um chamador
 
 Os retornos observados foram `1, 1, 0, 1, 0, 0, -1`. Os registradores preservados, o endereço de retorno e `$sp` foram restaurados. Antes do ajuste, o quadro de 12 bytes deixava `$sp % 8 = 4`; após o ajuste para 16 bytes, o resto foi zero nos sete caminhos. No programa real, `Q` e `D Q` terminaram com `$sp = 0x7fffeff8`.
 
-A contagem anterior de 271 linhas de instruções refere-se ao núcleo sem as rotinas gráficas; a GUI-01 possuía 356 e a GUI-02, 400. A versão atual possui 434, conforme a análise estática detalhada na [ficha técnica](ficha-tecnica.md). A busca exaustiva por posição e conjunto de sujeiras visitadas confirmou o mínimo de 24 movimentos para limpar e voltar à base. Essas duas verificações são distintas dos testes executados no MARS.
+A contagem anterior de 271 linhas de instruções refere-se ao núcleo sem as rotinas gráficas; a GUI-01 possuía 356, a GUI-02, 400, e a GUI-03, 434. A versão atual possui 595, conforme a análise estática detalhada na [ficha técnica](ficha-tecnica.md). A busca exaustiva por posição e conjunto de sujeiras visitadas confirmou o mínimo de 24 movimentos para limpar e voltar à base. Essas duas verificações são distintas dos testes executados no MARS.
 
 Na consolidação documental, as opções `p`, `sm`, `nc`, `me`, `ae1` e `se2` foram conferidas no help do JAR e no [manual oficial](https://dpetersanderson.github.io/Help/MarsHelpCommand.html). Os nomes das opções da interface foram conferidos na documentação e no código do MARS. Essa consulta documental não substitui testes visuais; a execução do Bitmap Display está registrada abaixo.
 
@@ -75,9 +75,9 @@ As observações foram registradas a partir das execuções e dos logs/dumps pro
 
 | Verificação | Situação |
 | :--- | :--- |
-| Núcleo da simulação por terminal no Linux | 21 cenários aprovados e repetidos nas etapas GUI-01, GUI-02 e GUI-03 |
+| Núcleo da simulação por terminal no Linux | 21 cenários aprovados e repetidos nas etapas GUI-01, GUI-02, GUI-03 e GUI-03.5 |
 | Instalação das dependências e download em uma máquina Linux nova | Pendente de execução integral; comandos conferidos com as fontes oficiais |
-| Bitmap Display original em janela no Linux | Aprovado nas etapas GUI-01, GUI-02 e GUI-03, com execução automatizada e capturas |
+| Bitmap Display original em janela no Linux | Aprovado nas etapas GUI-01, GUI-02, GUI-03 e GUI-03.5, com execução automatizada e capturas |
 | Percurso manual completo de montagem e execução pela IDE | Pendente |
 | Instalação e execução no Windows/PowerShell | Pendente; instruções revisadas, sem execução nessa plataforma |
 | Acompanhamento manual passo a passo | Pendente; as verificações de registradores utilizaram instrumentação automatizada |
@@ -211,3 +211,63 @@ A instrumentação verificou o alinhamento de oito bytes dentro dos quatro proce
 ### Evidências e pendências
 
 As sete imagens em [evidencias/gui-03](evidencias/gui-03/) são capturas reais do componente original: inicialização, bateria baixa, bloqueio, aviso limpo, recarga, vitória e derrota. A inicial inclui a configuração; as demais mostram a área gráfica 512×256.
+
+## GUI-03.5 — Rótulos, números e mensagens no HUD
+
+### Método e referência
+
+A referência `main` foi consultada no GitHub e permaneceu em `f97ddd4`. Foram lidos os arquivos Assembly e revisadas as capturas das três etapas anteriores. O painel anterior mostrava barras e faixas sem identificação textual; a revisão acrescentou `BAT`, `LIM`, os valores atuais e as cinco mensagens, mantendo o mapa e o dimensionamento.
+
+O JAR oficial do MARS 4.5 foi baixado novamente para o ambiente de testes. A ferramenta original `mars.tools.BitmapDisplay` foi aberta em janela no Linux, configurada em 512×256, unidades 8×8 e base `0x10008000` e conectada antes da execução. Um auxiliar automatizou configuração, entradas, verificação e captura do componente original. O desenho efetivo continuou sendo feito pelo Assembly.
+
+Em cada execução gráfica, foram comparadas as 2.048 palavras com uma referência de geometria, cores e padrões da fonte, e os 131.072 pixels do componente original com essa memória. Essa referência serviu apenas à comparação; as capturas não foram geradas por ela. Sentinelas em `0x10007ffc` e `0x1000a000` verificaram as palavras imediatamente fora do framebuffer. Também foram conferidos posição, bateria e contadores finais.
+
+### Casos solicitados
+
+Os comandos continuam sendo digitados um por linha. Cada caso começa em uma nova execução; `Q` captura a última imagem nos cenários que não encerram automaticamente. A rota V é a sequência de 24 movimentos já documentada.
+
+| Teste | Entradas ou método | Resultado esperado | Resultado observado | Situação |
+| :--- | :--- | :--- | :--- | :--- |
+| U01 — Inicialização | `Q` | Mapa original, `BAT 30/30`, `PRONTO`, `LIM 0/8`, bateria cheia e progresso vazio | Textos, números, barras e posição (0,0) corretos; [captura](evidencias/gui-03.5/inicial.png) | Aprovado |
+| U02 — Atualização | `D D E Q` | (0,2), `28/30`, `1/8`, barras proporcionais e `PRONTO` | Valores e desenho exatos; [captura](evidencias/gui-03.5/atualizacao.png) | Aprovado |
+| U03 — Limites de bateria | Execuções separadas com `(D A) × 12`, acrescentando ou não `D`; `(D A) × 14` seguido de `D`; `(D A) × 15`; todos seguidos de `E Q` | 6 verde, 5 e 1 âmbar, 0 com barra vazia; valores numéricos corretos | Quatro estados corretos, sem limpeza ou alteração das regras; [captura com 5](evidencias/gui-03.5/bateria-baixa.png). Casos adicionais com 10 e 9 confirmaram a remoção da dezena anterior | Aprovado |
+| U04 — Bloqueio | `S D E Q` | `TRAVADO`, (1,0), bateria 29, limpeza 0/8 | Texto preto sobre laranja; estado preservado após a parede; [captura](evidencias/gui-03.5/bloqueio.png) | Aprovado |
+| U05 — Recarga | `D A R E Q` | `30/30`, `RECARGA`, barra cheia, limpeza 0/8 | Texto preto sobre verde-água e valores corretos; [captura](evidencias/gui-03.5/recarga.png) | Aprovado |
+| U06 — Vitória | Rota V | Base, `6/30`, `8/8`, progresso completo e `VITORIA` | Valores exatos, texto preto sobre verde e encerramento automático; [captura](evidencias/gui-03.5/vitoria.png) | Aprovado |
+| U07 — Derrota | `D D`, depois `(A D) × 14` | (0,2), `0/30`, `1/8`, barra vazia e `DERROTA` | Valores exatos, texto branco sobre vermelho e encerramento automático; [captura](evidencias/gui-03.5/derrota.png) | Aprovado |
+| U08 — Legibilidade | Inspeção das cinco mensagens em capturas 512×256 e em cópias de análise em escala de cinza | Reconhecer os estados por palavras, com separação e contraste | `PRONTO`, `TRAVADO`, `RECARGA`, `VITORIA` e `DERROTA` permaneceram legíveis no tamanho nativo e em cinza | Aprovado por inspeção técnica |
+| U09 — Memória e convenções | Dois executáveis instrumentados: fonte e números | Dados, retorno, registradores e pilha preservados; desenhos dentro dos limites | 26 símbolos, valores 0–30 e 99, chamadas aninhadas e comparações completas passaram; detalhes abaixo | Aprovado |
+| U10 — Regressão | 21 cenários do núcleo e cenários gráficos anteriores com os novos critérios | Mesmo comportamento; mapa preservado; aparência conforme o novo HUD | Console e estado idênticos a `f97ddd4` nos 21 cenários; 26 execuções gráficas aprovadas | Aprovado |
+
+### Cobertura das 26 execuções gráficas
+
+Além dos casos principais, foram verificadas as seguintes variações. Todas terminaram com os valores e a mensagem esperados, incluindo as 2.048 palavras e os 131.072 pixels:
+
+| Objetivo | Sequências, uma execução por sequência |
+| :--- | :--- |
+| Atualização e limpeza sem duplicação | `D D E Q`; `d d a d e q` |
+| Limites e transição de dígitos | `(D A) × 12`, depois `E Q`; o mesmo seguido de `D E Q`; `(D A) × 14`, depois `D E Q`; `(D A) × 15`, depois `E Q`; `(D A) × 10`, depois `E Q`; o mesmo seguido de `D E Q` |
+| Parede, borda, remoção e persistência do aviso | `S D E Q`; `W E Q`; `S D W E Q`; `S D`, depois `9`, `WW`, linha vazia, `E Q` |
+| Recarga e comportamento do aviso | `D A R E Q`; `D D A A R E Q`; `D A R D E Q`; `D R E Q`; `S D R E Q`; `(D A) × 15`, depois `R E Q` |
+| Estados finais | Rota V; `(D A) × 3` seguido da rota V; `D D` seguido de `(A D) × 14`; primeiros 22 movimentos da rota V seguidos de `(A D) × 4` |
+| Geometria do mapa, célula limpa e falta de energia | `D D S Q`; `D D A Q`; `(D A) × 15`, depois `W S A D E Q` |
+
+A execução inicial `Q` completa as 26. Os casos de recarga mantiveram os contadores, inclusive `1/8` depois de limpar e retornar. Recarga rejeitada preservou `PRONTO` ou o `TRAVADO` anterior. Um movimento válido removeu tanto o aviso de bloqueio quanto o de recarga. A vitória com zero exibiu `0/30`, `8/8` e `VITORIA`; a derrota com o mapa limpo exibiu `0/30`, `8/8` e `DERROTA`. Zero na base continuou permitindo consulta e recarga, sem mostrar bloqueio por parede.
+
+### Ensaios de memória, fonte e registradores
+
+**U09 — Execução no MARS:** cópias temporárias do Assembly verificaram alinhamento dentro dos sete procedimentos gráficos e os limites de cada chamada a `preencher_ret`: coordenadas e dimensões não negativas, `x + largura <= 64` e `y + altura <= 32`. Um chamador com sentinelas em `$s0`–`$s7` conferiu sua preservação, `$sp`, `$v0` e o retorno após chamadas ao redesenho, HUD, feedback, caractere, texto e número.
+
+Foram exercitados os códigos de feedback 0–4, 99 e -1. Depois de desenhar `RECARGA`, o HUD isolado foi chamado e suas 2.048 palavras foram comparadas com uma cópia anterior: a imagem ficou idêntica, incluindo o aviso. Os 64 bytes das variáveis do núcleo e da matriz e as sentinelas externas permaneceram intactos.
+
+Um ensaio desenhou os 26 símbolos em posições separadas, uma string `BAT`, uma string vazia e caracteres ausentes (`?` e espaço). Outro desenhou os números de 0 a 30 e 99, alinhados à direita. Os dois dumps de 2.048 palavras corresponderam aos padrões esperados, sem sobreposição ou unidades adicionais. Um `8` em (61,27) alcançou o canto (63,31), incluindo a última palavra `0x10009ffc`, sem ultrapassar a tela. Esses ensaios ficaram fora do código do repositório.
+
+**Análise estática:** o mapa e os seis procedimentos do núcleo foram preservados. O framebuffer continua com 8.192 bytes, de `0x10008000` a `0x10009fff`; todas as escritas gráficas continuam em `preencher_ret`. Rótulos e números ocupam y=1–5 e y=21–25; a caixa ocupa y=13–19; as barras ficam em y=8–11 e y=27–30. A fonte usa 130 bytes, além das chaves e strings, no segmento de dados estáticos, sem sobreposição com o framebuffer. A contagem foi atualizada para 595 linhas de instruções.
+
+**U10 — Comparação com a referência:** cada um dos 21 cenários T01–T08, A01–A09 e B1–B4 foi executado no código atual e numa cópia de `f97ddd4`, com o Bitmap Display fechado. A saída completa do console foi idêntica, incluindo mapas intermediários, relatórios, mensagens e menus. Os dumps dos 64 bytes de estado e matriz também foram iguais; os valores finais corresponderam aos registros anteriores. O limite de segurança dos auxiliares foi definido em cinco milhões de instruções para comportar as chamadas de texto, sem alterar o programa ou suas regras.
+
+### Evidências e limitações
+
+As sete capturas originais estão em [evidencias/gui-03.5](evidencias/gui-03.5/). A inicial inclui as configurações do Bitmap Display; as outras mostram a área gráfica nativa de 512×256. As versões em cinza foram geradas apenas como análise complementar das capturas e ficaram fora do repositório. A avaliação foi feita por inspeção técnica, sem ampliar a imagem para torná-la legível.
+
+A fonte é limitada aos 26 símbolos necessários, números de dois dígitos e posições válidas fornecidas pelo HUD. Não há recorte automático de texto nem suporte a outros mapas ou totais de limpeza maiores.
