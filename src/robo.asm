@@ -7,7 +7,14 @@ menu:        .asciiz "\nW - Mover para cima\nS - Mover para baixo\nA - Mover par
 msg_bloqueado: .asciiz "Movimento bloqueado (parede ou borda).\n"
 msg_status:    .asciiz "Bateria: "
 msg_limpas:    .asciiz " | Limpas: "
-msg_estado:  .asciiz "Consulta de estado sera implementada posteriormente.\n"
+estado_titulo: .asciiz "\n===== ESTADO DO ROBO =====\nPosicao: ("
+estado_virgula: .asciiz ", "
+estado_bateria: .asciiz ")\nBateria: "
+estado_capacidade: .asciiz "/30\nCelulas limpas: "
+estado_barra: .asciiz "/"
+estado_restantes: .asciiz "\nSujeiras restantes: "
+estado_progresso: .asciiz "\nProgresso: "
+estado_fim: .asciiz "%\n==========================\n"
 msg_invalida: .asciiz "Entrada invalida. Digite W, A, S, D, E ou Q.\n"
 msg_saida:   .asciiz "Encerrando o CleanMIPS. Ate logo!\n"
 entrada:     .space 64
@@ -96,7 +103,8 @@ status_mov:
     j     loop_menu 
 
 comando_estado:
-    la $a0, msg_estado
+    jal mostrar_estado
+    j loop_menu
 
 exibir_resposta:
     li $v0, 4
@@ -109,6 +117,67 @@ sair:
     syscall
     li $v0, 10                  # Syscall 10: encerrar o programa.
     syscall
+
+# Consulta somente de leitura: usa os dados atuais da simulacao.
+# Usa $t0-$t2 como temporarios e nao chama outros procedimentos;
+# por isso nao precisa salvar $ra nem usar a pilha.
+mostrar_estado:
+    lw $t0, limpas
+    lw $t1, sujeirasRestantes
+    addu $t1, $t0, $t1          # Total = limpas + sujeiras restantes.
+    li $t2, 100                 # Sem sujeira no total, a limpeza esta completa.
+    beqz $t1, estado_exibir
+    mul $t2, $t0, 100
+    div $t2, $t1
+    mflo $t2                   # Percentual inteiro, sem arredondamento.
+
+estado_exibir:
+    li $v0, 4
+    la $a0, estado_titulo
+    syscall
+    li $v0, 1
+    lw $a0, robo_linha
+    syscall
+    li $v0, 4
+    la $a0, estado_virgula
+    syscall
+    li $v0, 1
+    lw $a0, robo_coluna
+    syscall
+    li $v0, 4
+    la $a0, estado_bateria
+    syscall
+    li $v0, 1
+    lw $a0, bateria
+    syscall
+    li $v0, 4
+    la $a0, estado_capacidade   # Capacidade inicial definida no projeto: 30.
+    syscall
+    li $v0, 1
+    move $a0, $t0
+    syscall
+    li $v0, 4
+    la $a0, estado_barra
+    syscall
+    li $v0, 1
+    move $a0, $t1
+    syscall
+    li $v0, 4
+    la $a0, estado_restantes
+    syscall
+    li $v0, 1
+    lw $a0, sujeirasRestantes
+    syscall
+    li $v0, 4
+    la $a0, estado_progresso
+    syscall
+    li $v0, 1
+    move $a0, $t2
+    syscall
+    li $v0, 4
+    la $a0, estado_fim
+    syscall
+    jr $ra
 
 # Exibe a matriz sem modificar suas celulas.
 # Nao recebe parametros nem retorna valores; usa apenas registradores temporarios.
