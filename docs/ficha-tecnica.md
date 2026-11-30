@@ -8,11 +8,11 @@ O objetivo é aplicar decisões, laços, procedimentos e acesso à memória em u
 
 ## Organização e fluxo de execução
 
-O programa está dividido em dois arquivos. `src/mapa.asm` declara a matriz, as dimensões, as coordenadas, a bateria e os contadores. `src/robo.asm` contém mensagens, buffer de entrada, fluxo principal e os seis procedimentos da simulação. A diretiva `.globl` permite compartilhar os dados entre os arquivos, que precisam ser montados conjuntamente.
+O programa está dividido em dois arquivos. `src/mapa.asm` declara a matriz, as dimensões, as coordenadas, a bateria e os contadores. `src/robo.asm` contém mensagens, buffer de entrada, fluxo principal, seis procedimentos do núcleo e dois procedimentos gráficos. A diretiva `.globl` permite compartilhar os dados entre os arquivos, que precisam ser montados conjuntamente.
 
-Em `main`, a pilha é alinhada a 8 bytes, as boas-vindas são impressas e o mapa é exibido. O laço principal apresenta o menu, chama `ler_comando` e seleciona a operação. Depois de um movimento válido, o programa mostra bateria e contador de limpeza, atualiza a exibição do mapa e chama `verificar_fim`. Se a missão continuar, retorna ao menu.
+Em `main`, a pilha é alinhada a 8 bytes, as boas-vindas são impressas e o mapa é exibido no console e na memória do Bitmap Display. O laço principal apresenta o menu, chama `ler_comando` e seleciona a operação. Depois de um movimento válido, o programa mostra bateria e contador de limpeza, atualiza as duas representações do mapa e chama `verificar_fim`. Se a missão continuar, retorna ao menu. A renderização gráfica não depende de a ferramenta estar aberta.
 
-Consultas e recargas também retornam ao menu. Vitória, derrota e saída voluntária convergem para o rótulo `finalizar`, que apresenta a mensagem correspondente, chama `mostrar_estado` e encerra pela syscall 10. `finalizar` é um trecho de controle sem retorno, não um sétimo procedimento. O mesmo vale para rótulos auxiliares como `loop_menu`, `status_mov` e `valida_destino`.
+Consultas e recargas também retornam ao menu. Vitória, derrota e saída voluntária convergem para o rótulo `finalizar`, que apresenta a mensagem correspondente, chama `mostrar_estado` e encerra pela syscall 10. `finalizar` é um trecho de controle sem retorno, não um procedimento chamado com `jal`. O mesmo vale para rótulos auxiliares como `loop_menu`, `status_mov` e `valida_destino`.
 
 ## Estruturas de dados e endereçamento
 
@@ -50,14 +50,36 @@ Em `robo.asm`, as mensagens usam `.asciiz`, pois a impressão de strings precisa
 | `mostrar_estado` | Nenhum | Sem valor de retorno | Lê coordenadas, bateria e contadores e apresenta o relatório sem modificar o estado |
 | `recarregar_bateria` | Nenhum | `$v0`: 1 recarga efetuada; 0 fora da base | Verifica ambas as coordenadas e atribui 30 à bateria somente em (0,0) |
 | `verificar_fim` | Nenhum | `$v0`: 0 em andamento; 1 vitória; 2 derrota | Consulta o estado após cada movimento válido e indica se a missão deve terminar |
+| `preencher_ret` | `$a0`: x, `$a1`: y, `$a2`: largura, `$a3`: altura, `$t9`: cor | Sem valor de retorno | Percorre as unidades de um retângulo e grava uma palavra de cor por unidade no bitmap |
+| `exibir_mapa_grafico` | Nenhum | Sem valor de retorno | Limpa o bitmap, lê as células da matriz, desenha suas cores e sobrepõe o robô |
 
 O total de sujeiras usado na consulta é `limpas + sujeirasRestantes`. O percentual é calculado por `(limpas × 100) / total`, com divisão inteira e descarte da parte fracionária. Assim, uma célula limpa de oito corresponde a 12%. Se o total for zero, o procedimento apresenta 100% sem executar divisão.
+
+## Renderização e memória do Bitmap Display
+
+Os procedimentos gráficos foram introduzidos no commit `4b34097`. A ferramenta deve ser configurada com unidades de 8×8 pixels, área de 256×256 pixels e base em `0x10008000 ($gp)`, resultando em 32×32 unidades. Cada unidade corresponde a uma palavra de quatro bytes, com cor no formato `0x00RRGGBB`.
+
+Em `preencher_ret`, o endereço de uma unidade é:
+
+```text
+endereço = 0x10008000 + 4 × (y × 32 + x)
+```
+
+O código calcula `y × 32` com `sll`, soma x e multiplica o índice por quatro com outro deslocamento. Cada `sw` atualiza uma unidade observada pelo Bitmap Display. O valor é gravado diretamente na memória MIPS; a ferramenta do MARS apresenta a imagem dessas escritas.
+
+São utilizadas 1.024 palavras, da primeira em `0x10008000` à última em `0x10008ffc`: 4.096 bytes até `0x10008fff`. Essa faixa está abaixo do segmento de dados estáticos, que começa em `0x10010000` na configuração padrão, e não sobrepõe a matriz nem os contadores.
+
+`exibir_mapa_grafico` primeiro preenche as 32×32 unidades de preto. Depois desenha cada célula como um retângulo 4×4, na origem `(1 + coluna × 5, 1 + linha × 5)`, deixando separações pretas. As cores são `0x00F0F0F0` para livre, `0x00404040` para parede, `0x00FFA500` para sujeira e `0x0050C850` para base. Por último, desenha o robô em vermelho `0x00DC3232`, com tamanho 2×2 e origem `(2 + coluna × 5, 2 + linha × 5)`.
+
+O redesenho completo remove a representação anterior do robô. A célula limpa é lida da própria matriz, sem manter um segundo mapa. Na base, a cor verde permanece ao redor do quadrado vermelho. A rotina não grava `R` na matriz e não altera bateria ou contadores.
+
+As coordenadas passadas ao preenchimento são unidades do bitmap, não pixels físicos. A cor em `$t9` é uma convenção interna documentada entre as duas rotinas. O preenchimento não faz recorte de retângulos fora da tela; todas as chamadas atuais ficam dentro das 32×32 unidades. Os cálculos dependem dessa configuração e do mapa 6×6.
 
 ## Registradores, pilha e entrada/saída
 
 `$a0` transmite a direção para `tentar_mover` e os argumentos de impressão das syscalls. `$v0` seleciona os serviços e transporta os retornos dos procedimentos. Os registradores `$t` armazenam valores temporários; o chamador não depende de sua preservação. `jal` guarda o endereço de retorno em `$ra`, e `jr $ra` retoma a execução.
 
-Os seis procedimentos não fazem chamadas aninhadas por `jal`. Os que usam apenas temporários não precisam criar um quadro de pilha. `tentar_mover` usa `$s0` e `$s1` para as coordenadas e mantém o salvamento existente de `$ra`. Seu quadro ocupa 16 bytes:
+Os seis procedimentos do núcleo e `preencher_ret` não fazem chamadas aninhadas por `jal`. Os que usam apenas temporários não precisam criar um quadro de pilha. `tentar_mover` usa `$s0` e `$s1` para as coordenadas e mantém o salvamento existente de `$ra`. Seu quadro ocupa 16 bytes:
 
 | Deslocamento a partir de `$sp` | Conteúdo |
 | :---: | :--- |
@@ -67,6 +89,8 @@ Os seis procedimentos não fazem chamadas aninhadas por `jal`. Os que usam apena
 | 12 | Espaço de alinhamento |
 
 Todos os caminhos de saída de `tentar_mover` passam por `fim_mover`, que restaura os registradores e libera os 16 bytes. O alinhamento inicial em `main` e o tamanho do quadro mantêm `$sp` múltiplo de 8. Como `main` e a finalização encerram por syscall 10, não precisam retornar a um chamador.
+
+`exibir_mapa_grafico` chama `preencher_ret` por `jal`. Para preservar seu endereço de retorno e os registradores usados nos laços, reserva 24 bytes: `$s4` em 0, `$s3` em 4, `$s2` em 8, `$s1` em 12, `$s0` em 16 e `$ra` em 20. Ao terminar, restaura os seis valores e libera o quadro. Os 24 bytes preservam o alinhamento de 8 bytes também durante as chamadas aninhadas. `preencher_ret` utiliza `$t0` a `$t5`, não altera registradores `$s` e retorna por `jr $ra`.
 
 Os conteúdos da disciplina aparecem diretamente na implementação:
 
@@ -79,23 +103,23 @@ Os serviços utilizados são as syscalls 1 (inteiro), 4 (string), 8 (leitura de 
 
 ## Dimensão do código
 
-A contagem estática foi conferida em 30/11/2026, sobre os arquivos do commit `e4f5362`:
+A contagem estática foi atualizada em 30/11/2026 na GUI-01, sobre o commit `02c6e98`, que contém a implementação gráfica de `4b34097`:
 
 | Categoria de linha | `robo.asm` | `mapa.asm` | Total |
 | :--- | ---: | ---: | ---: |
-| Instruções, incluindo pseudoinstruções | 271 | 0 | 271 |
+| Instruções, incluindo pseudoinstruções | 356 | 0 | 356 |
 | Diretivas | 24 | 17 | 41 |
-| Comentários em linhas próprias | 27 | 8 | 35 |
-| Linhas vazias | 55 | 3 | 58 |
-| Rótulos sem instrução ou diretiva | 42 | 1 | 43 |
-| Total físico | 419 | 29 | 448 |
+| Comentários em linhas próprias | 38 | 8 | 46 |
+| Linhas vazias | 66 | 3 | 69 |
+| Rótulos sem instrução ou diretiva | 56 | 1 | 57 |
+| Total físico | 540 | 29 | 569 |
 
-Cada linha de instrução foi contada uma vez, sem contar comentários ao final da linha. Declarações com rótulo e diretiva foram classificadas como diretivas. A contagem de 271 linhas úteis supera o mínimo de 100 sem incluir dados, comentários ou preenchimento. Ela não corresponde à quantidade de instruções de máquina após a expansão de pseudoinstruções nem à contagem dinâmica de uma execução.
+Cada linha de instrução foi contada uma vez, sem contar comentários ao final da linha. Declarações com rótulo e diretiva foram classificadas como diretivas. A contagem anterior de 271 foi substituída por 356 linhas úteis, sem incluir dados, comentários ou preenchimento. Ela não corresponde à quantidade de instruções de máquina após a expansão de pseudoinstruções nem à contagem dinâmica de uma execução.
 
 ## Decisões e limitações
 
-O mapa fixo e a representação textual mantêm o projeto concentrado em memória e fluxo de controle. A limpeza automática faz parte da movimentação: não existe comando separado para limpar. A recarga depende de uma solicitação do usuário e não ocorre automaticamente ao chegar à base.
+O mapa fixo e o controle pelo console mantêm o projeto concentrado em memória e fluxo de controle. O Bitmap Display acrescenta uma visualização das mesmas células, sem mudar os controles. A limpeza automática faz parte da movimentação: não existe comando separado para limpar. A recarga depende de uma solicitação do usuário e não ocorre automaticamente ao chegar à base.
 
 A vitória exige limpeza completa e retorno a (0,0). Fora da base, bateria zero causa derrota mesmo que toda a sujeira já tenha sido removida. Na base, zero de bateria com sujeira restante permite recarregar. A consulta não altera essas regras nem os dados.
 
-Não há navegação automática, previsão de energia para retornar, reinício interno ou interface gráfica própria. O percurso mínimo para limpar o mapa e voltar à base tem 24 movimentos, verificado por busca exaustiva; a rota foi executada no MARS. As execuções documentadas ocorreram por terminal no Linux. Windows e a interface gráfica permanecem sem validação prática, conforme [docs/testes.md](testes.md).
+Não há navegação automática, previsão de energia para retornar, reinício interno, animações ou painel gráfico de indicadores. O percurso mínimo para limpar o mapa e voltar à base tem 24 movimentos, verificado por busca exaustiva; a rota foi executada no MARS. A GUI-01 validou a ferramenta Bitmap Display original em janela no Linux, com execução automatizada do Assembly e capturas do componente. Windows e o percurso manual completo pela IDE permanecem pendentes, conforme [docs/testes.md](testes.md).

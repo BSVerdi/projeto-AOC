@@ -8,6 +8,8 @@ O projeto foi desenvolvido por **Luiz Moloni e Breno Silveira** para a disciplin
 
 O simulador oferece movimentação manual com verificação de paredes e limites, limpeza automática, bateria, recarga na estação e consulta de estado. Os comandos são lidos como texto; entradas vazias, espaços adicionais e múltiplos caracteres são rejeitados. Letras maiúsculas e minúsculas são aceitas.
 
+O ambiente também pode ser acompanhado no Bitmap Display do MARS. A visualização gráfica é opcional: o mapa textual e os comandos continuam disponíveis pelo console.
+
 Cada movimento válido consome uma unidade de bateria, mesmo ao revisitar uma célula limpa. Entrar em uma célula com sujeira substitui `*` por `.`, incrementa o contador de limpas e decrementa o de sujeiras restantes. Revisitar a mesma célula não aumenta novamente o contador. Movimentos bloqueados não alteram o estado.
 
 A bateria começa com 30 unidades. A recarga é manual, permitida somente em (0,0), e restaura exatamente 30 unidades. Na base, bateria zero ainda permite consultar, recarregar ou sair enquanto houver sujeira.
@@ -137,12 +139,49 @@ java -jar "$HOME\Tools\MARS\Mars4_5.jar" nc me ae1 se2 sm p src/robo.asm
 1. Em **File > Open**, abra `src/robo.asm` e mantenha esse arquivo selecionado.
 2. Em **Settings**, habilite **Assemble all files in directory** e **Permit extended (pseudo) instructions and formats**.
 3. Habilite **Initialize Program Counter to global 'main' if defined** e deixe **Delayed branching** desabilitado.
-4. Selecione **Run > Assemble** (F3) e depois **Run > Go** (F5).
-5. Informe os comandos na aba **Run I/O**, pressionando Enter após cada um.
+4. Selecione **Run > Assemble** (F3).
+5. Para acompanhar o mapa gráfico, configure e conecte o Bitmap Display conforme a seção abaixo, antes de executar.
+6. Selecione **Run > Go** (F5).
+7. Informe os comandos na aba **Run I/O**, pressionando Enter após cada um.
 
 Os dois arquivos Assembly devem ser montados juntos: `mapa.asm` declara os símbolos globais usados por `robo.asm`. Erros como símbolo `mapa` ou `bateria` não encontrado indicam que a montagem conjunta deve ser conferida.
 
 Na linha de comando, `p` monta os arquivos do diretório e `sm` inicia em `main`; `nc` omite o aviso inicial do simulador, `me` separa suas mensagens da saída do programa, e `ae1/se2` definem códigos de saída para erros. As opções foram conferidas no [manual de execução do MARS](https://dpetersanderson.github.io/Help/MarsHelpCommand.html). As configurações da interface e da linha de comando são independentes.
+
+## Mapa gráfico — Bitmap Display
+
+Depois de montar o programa, abra **Tools > Bitmap Display**. Utilize exatamente estes valores:
+
+| Configuração | Valor |
+| :--- | :--- |
+| Unit Width in Pixels | 8 |
+| Unit Height in Pixels | 8 |
+| Display Width in Pixels | 256 |
+| Display Height in Pixels | 256 |
+| Base address for display | `0x10008000 ($gp)` |
+
+Clique em **Connect to MIPS**; o botão passa a indicar **Disconnect from MIPS**. Só então execute em **Run > Go** e digite os comandos no **Run I/O**. A ferramenta acompanha escritas na memória, por isso deve ser conectada antes da execução. Se foi aberta tarde ou teve a configuração alterada, reinicie a execução do programa, conectando-a antes de executar novamente.
+
+| Elemento | Cor RGB |
+| :--- | :--- |
+| Célula livre | Cinza claro — `#F0F0F0` |
+| Parede | Cinza escuro — `#404040` |
+| Sujeira | Laranja — `#FFA500` |
+| Base | Verde — `#50C850` |
+| Robô | Vermelho — `#DC3232` |
+| Fundo e separação entre células | Preto — `#000000` |
+
+![Estado inicial na ferramenta Bitmap Display do MARS](docs/evidencias/gui-01/inicial.png)
+
+O mapa aparece ao iniciar e é redesenhado após cada movimento válido. O robô é um quadrado vermelho centralizado na célula, preservando a cor da base ou do piso ao redor. Ao sair de uma célula suja que acabou de limpar, seu fundo fica cinza claro. Movimentos bloqueados, consultas e recargas não alteram o desenho, pois não mudam as células nem a posição. A imagem final permanece após vitória, derrota ou saída voluntária.
+
+A visualização depende das dimensões e do endereço acima. Ela não contém painel de indicadores, animações ou controles próprios; bateria e progresso continuam no console. O programa também funciona quando a ferramenta está fechada.
+
+## Validação e limitações
+
+A GUI-01 verificou a ferramenta original do MARS em janela no Linux, com conexão anterior à execução e capturas do componente visual. Passaram 11 verificações gráficas e a repetição dos 21 cenários do núcleo com o Bitmap Display fechado. As imagens, os resultados e a distinção entre testes visuais e verificações de memória estão em [docs/testes.md](docs/testes.md).
+
+O mapa é fixo, o controle é manual e não há previsão de energia para retorno ou reinício interno da missão.
 
 ## Estrutura e documentação
 
@@ -156,7 +195,8 @@ projeto-AOC/
 └── docs/
     ├── ficha-tecnica.md
     ├── testes.md
-    └── uso-ia.md
+    ├── uso-ia.md
+    └── evidencias/gui-01/  # capturas dos testes gráficos
 ```
 
 `robo.asm` contém o fluxo principal, os comandos e os procedimentos. `mapa.asm` define o ambiente e o estado da simulação. A [ficha técnica](docs/ficha-tecnica.md) explica estruturas, registradores e procedimentos; os [testes](docs/testes.md) apresentam entradas e resultados; o [registro de uso de IA](docs/uso-ia.md) descreve o apoio recebido e sua verificação.
