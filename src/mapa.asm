@@ -1,6 +1,6 @@
 # Matriz 6x6: cada ponto ('.') representa uma celula livre e '#' representa parede ou obstaculo.
 # '*' representa sujeira e 'B' representa a base de recarga.
-# Os obstaculos sao apenas exibidos; ainda nao ha regras de colisao.
+# Paredes bloqueiam o movimento; entrar em sujeira limpa a celula automaticamente.
 # As linhas ficam juntas na memoria, sem terminadores entre elas.
 
 .data
@@ -9,8 +9,8 @@
 .globl bateria, sujeirasRestantes, limpas
 
 # Recurso e estado da limpeza (usados por tentar_mover em robo.asm).
-# Bateria 30: o caminho minimo para limpar as 8 sujeiras e 23 movimentos,
-# entao 30 garante que a missao e possivel sem ser trivial.
+# O percurso minimo para limpar as 8 sujeiras e voltar a base tem 24 movimentos.
+# A bateria inicial de 30 permite concluir esse percurso sem recarga.
 bateria:           .word 30
 sujeirasRestantes: .word 8
 limpas:            .word 0

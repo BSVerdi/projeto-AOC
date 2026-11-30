@@ -27,6 +27,10 @@ entrada:     .space 64
 .text
 .globl main
 main:
+    # O MARS inicia a pilha em 0x7fffeffc; alinha para baixo antes das chamadas.
+    li $t0, -8
+    and $sp, $sp, $t0
+
     li $v0, 4                   # Syscall 4: imprimir string em $a0.
     la $a0, boas_vindas
     syscall
@@ -320,7 +324,7 @@ entrada_valida:
 # Movimento valido: atualiza robo_linha/robo_coluna, gasta 1 bateria e
 # limpa a celula ocupada (se havia sujeira). Bloqueado: nao altera nada
 tentar_mover:
-    addiu $sp, $sp, -12
+    addiu $sp, $sp, -16         # 12 bytes de registradores + 4 de alinhamento.
     sw    $ra, 8($sp)
     sw    $s0, 4($sp)
     sw    $s1, 0($sp)
@@ -411,5 +415,5 @@ fim_mover:
     lw    $s1, 0($sp)
     lw    $s0, 4($sp)
     lw    $ra, 8($sp)
-    addiu $sp, $sp, 12
+    addiu $sp, $sp, 16
     jr    $ra
