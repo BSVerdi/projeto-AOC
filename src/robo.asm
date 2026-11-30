@@ -36,6 +36,7 @@ main:
     syscall
 
     jal mostrar_mapa
+    jal exibir_mapa_grafico
 
 loop_menu: # Menu Interativo para o console do MARS.
     li $v0, 4
@@ -116,6 +117,7 @@ status_mov:
     syscall
 
     jal   mostrar_mapa          # re-renderiza com a celula limpa e o R novo
+    jal   exibir_mapa_grafico
     jal   verificar_fim
     beq   $v0, 1, vitoria
     beq   $v0, 2, derrota
@@ -416,4 +418,123 @@ fim_mover:
     lw    $s0, 4($sp)
     lw    $ra, 8($sp)
     addiu $sp, $sp, 16
+    jr    $ra
+
+# Bitmap Display do MARS (Tools > Bitmap Display).
+# Configuracao necessaria no painel da ferramenta:
+#   Unit Width in Pixels:  8        Unit Height in Pixels:  8
+#   Display Width:       256        Display Height:       256
+#   Base address for display: 0x10008000 ($gp)
+# Resultado: tela de 32x32 unidades;
+ 
+# preencher_ret: preenche um retangulo no bitmap.
+# $a0 = x, $a1 = y, $a2 = largura, $a3 = altura (em unidades), $t9 = cor.
+preencher_ret:
+    li    $t0, 0x10008000       # base do display
+    move  $t1, $a1              # y atual
+    addu  $t2, $a1, $a3         # y final
+pr_y:
+    bge   $t1, $t2, pr_fim
+    move  $t3, $a0              # x atual
+    addu  $t4, $a0, $a2         # x final
+pr_x:
+    bge   $t3, $t4, pr_prox_y
+    sll   $t5, $t1, 5           # y * 32 
+    addu  $t5, $t5, $t3         # + x
+    sll   $t5, $t5, 2           # * 4 bytes por unidade
+    addu  $t5, $t5, $t0         # endereco do pixel
+    sw    $t9, 0($t5)
+    addiu $t3, $t3, 1
+    j     pr_x
+pr_prox_y:
+    addiu $t1, $t1, 1
+    j     pr_y
+pr_fim:
+    jr    $ra
+ 
+# exibir_mapa_grafico: redesenha a grade 6x6 no Bitmap Display.
+# Cores: '.' cinza claro, '#' cinza escuro, '*' laranja, 'B' verde.
+# O robo e um quadrado vermelho 2x2 centralizado na celula que ocupa.
+exibir_mapa_grafico:
+    addiu $sp, $sp, -24
+    sw    $ra, 20($sp)
+    sw    $s0, 16($sp)
+    sw    $s1, 12($sp)
+    sw    $s2, 8($sp)
+    sw    $s3, 4($sp)
+    sw    $s4, 0($sp)
+ 
+    li    $a0, 0
+    li    $a1, 0
+    li    $a2, 32
+    li    $a3, 32
+    li    $t9, 0x00000000
+    jal   preencher_ret
+ 
+    la    $s0, mapa             # $s0 = base do mapa
+    lw    $s1, mapa_linhas      # $s1 = N linhas
+    lw    $s2, mapa_colunas     # $s2 = N colunas
+    li    $s3, 0                # $s3 = linha i
+gl_linhas:
+    bge   $s3, $s1, gl_robo
+    li    $s4, 0                # $s4 = coluna j
+gl_colunas:
+    bge   $s4, $s2, gl_prox_linha
+ 
+    mul   $t0, $s3, $s2         # indice = i * colunas + j
+    addu  $t0, $t0, $s4
+    addu  $t0, $s0, $t0
+    lbu   $t1, 0($t0)           # conteudo da celula
+ 
+    mul   $a0, $s4, 5           # x = 1 + j*5
+    addiu $a0, $a0, 1
+    mul   $a1, $s3, 5           # y = 1 + i*5
+    addiu $a1, $a1, 1
+    li    $a2, 4
+    li    $a3, 4
+ 
+    li    $t9, 0x00F0F0F0       # padrao: celula livre
+    li    $t2, '#'
+    beq   $t1, $t2, gl_parede
+    li    $t2, '*'
+    beq   $t1, $t2, gl_sujeira
+    li    $t2, 'B'
+    beq   $t1, $t2, gl_base
+    j     gl_desenha
+gl_parede:
+    li    $t9, 0x00404040
+    j     gl_desenha
+gl_sujeira:
+    li    $t9, 0x00FFA500
+    j     gl_desenha
+gl_base:
+    li    $t9, 0x0050C850
+gl_desenha:
+    jal   preencher_ret
+    addiu $s4, $s4, 1
+    j     gl_colunas
+ 
+gl_prox_linha:
+    addiu $s3, $s3, 1
+    j     gl_linhas
+ 
+gl_robo:
+    lw    $t0, robo_linha
+    lw    $t1, robo_coluna
+    mul   $a0, $t1, 5           # x = 1 + coluna*5 + 1
+    addiu $a0, $a0, 2
+    mul   $a1, $t0, 5           # y = 1 + linha*5 + 1
+    addiu $a1, $a1, 2
+    li    $a2, 2
+    li    $a3, 2
+    li    $t9, 0x00DC3232
+    jal   preencher_ret
+ 
+    lw    $s4, 0($sp)
+    lw    $s3, 4($sp)
+    lw    $s2, 8($sp)
+    lw    $s1, 12($sp)
+    lw    $s0, 16($sp)
+    lw    $ra, 20($sp)
+    addiu $sp, $sp, 24
     jr    $ra
