@@ -3,8 +3,11 @@
 # As mensagens usam caracteres ASCII para facilitar a exibicao no console.
 .data
 boas_vindas: .asciiz "Bem-vindo ao CleanMIPS!\n"
-menu:        .asciiz "\nW - Mover para cima\nS - Mover para baixo\nA - Mover para esquerda\nD - Mover para direita\nE - Consultar estado\nQ - Sair\nEscolha uma opcao: "
+menu:        .asciiz "\nW - Mover para cima\nS - Mover para baixo\nA - Mover para esquerda\nD - Mover para direita\nE - Consultar estado\nR - Recarregar na base\nQ - Sair\nEscolha uma opcao: "
 msg_bloqueado: .asciiz "Movimento bloqueado (parede ou borda).\n"
+msg_sem_energia: .asciiz "Bateria esgotada. Movimento nao permitido.\n"
+msg_recarga: .asciiz "Recarga efetuada. Bateria: 30/30.\n"
+msg_fora_base: .asciiz "Recarga permitida apenas na base (0, 0).\n"
 msg_status:    .asciiz "Bateria: "
 msg_limpas:    .asciiz " | Limpas: "
 estado_titulo: .asciiz "\n===== ESTADO DO ROBO =====\nPosicao: ("
@@ -15,7 +18,7 @@ estado_barra: .asciiz "/"
 estado_restantes: .asciiz "\nSujeiras restantes: "
 estado_progresso: .asciiz "\nProgresso: "
 estado_fim: .asciiz "%\n==========================\n"
-msg_invalida: .asciiz "Entrada invalida. Digite W, A, S, D, E ou Q.\n"
+msg_invalida: .asciiz "Entrada invalida. Digite W, A, S, D, E, R ou Q.\n"
 msg_saida:   .asciiz "Encerrando o CleanMIPS. Ate logo!\n"
 entrada:     .space 64
 
@@ -47,6 +50,8 @@ loop_menu: # Menu Interativo para o console do MARS.
     beq $v0, 'd', comando_direita
     beq $v0, 'E', comando_estado
     beq $v0, 'e', comando_estado
+    beq $v0, 'R', comando_recarga
+    beq $v0, 'r', comando_recarga
 
     la $a0, msg_invalida
     j exibir_resposta
@@ -69,6 +74,7 @@ comando_direita:
 
 chama_mover:
     jal   tentar_mover
+    bltz  $v0, move_sem_energia
     beq   $v0, $zero, move_bloqueado
     j     status_mov
 
@@ -77,6 +83,10 @@ move_bloqueado:
     li    $v0, 4
     syscall
     j     loop_menu
+
+move_sem_energia:
+    la $a0, msg_sem_energia
+    j exibir_resposta
 
 status_mov:
     la    $a0, msg_status
@@ -106,6 +116,13 @@ comando_estado:
     jal mostrar_estado
     j loop_menu
 
+comando_recarga:
+    jal recarregar_bateria
+    la $a0, msg_fora_base
+    beqz $v0, exibir_resposta
+    la $a0, msg_recarga
+    j exibir_resposta
+
 exibir_resposta:
     li $v0, 4
     syscall
@@ -117,6 +134,21 @@ sair:
     syscall
     li $v0, 10                  # Syscall 10: encerrar o programa.
     syscall
+
+# Recarrega somente na posicao da base (0,0).
+# Retorna 1 se recarregou ou 0 se esta fora da base; altera apenas bateria.
+# Nao chama outros procedimentos e usa apenas $t0 como temporario.
+recarregar_bateria:
+    li $v0, 0
+    lw $t0, robo_linha
+    bnez $t0, fim_recarga
+    lw $t0, robo_coluna
+    bnez $t0, fim_recarga
+    li $t0, 30                  # Restaura a capacidade; nao soma energia.
+    sw $t0, bateria
+    li $v0, 1
+fim_recarga:
+    jr $ra
 
 # Consulta somente de leitura: usa os dados atuais da simulacao.
 # Usa $t0-$t2 como temporarios e nao chama outros procedimentos;
@@ -247,7 +279,7 @@ entrada_valida:
     jr $ra
 
 # tenta_mover: $a0 = direcao (0=cima, 1=esquerda, 2=baixo, 3=direita)
-# Retorna $v0 = 1 se moveu, 0 se bloqueado (parede ou borda).
+# Retorna $v0 = 1 se moveu, 0 se bloqueado (parede ou borda), -1 sem energia.
 # Movimento valido: atualiza robo_linha/robo_coluna, gasta 1 bateria e
 # limpa a celula ocupada (se havia sujeira). Bloqueado: nao altera nada
 tentar_mover:
@@ -255,6 +287,10 @@ tentar_mover:
     sw    $ra, 8($sp)
     sw    $s0, 4($sp)
     sw    $s1, 0($sp)
+
+    li    $v0, -1
+    lw    $t7, bateria
+    blez  $t7, fim_mover        # Sem energia, retorna antes de alterar o estado.
 
     lw    $s0, robo_linha        # $s0 = linha atual
     lw    $s1, robo_coluna       # $s1 = coluna atual
