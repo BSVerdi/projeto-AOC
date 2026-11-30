@@ -19,7 +19,9 @@ estado_restantes: .asciiz "\nSujeiras restantes: "
 estado_progresso: .asciiz "\nProgresso: "
 estado_fim: .asciiz "%\n==========================\n"
 msg_invalida: .asciiz "Entrada invalida. Digite W, A, S, D, E, R ou Q.\n"
-msg_saida:   .asciiz "Encerrando o CleanMIPS. Ate logo!\n"
+msg_saida:   .asciiz "Saida Voluntaria. Encerrando o CleanMIPS.\n"
+msg_vitoria: .asciiz "Vitoria! Todas as sujeiras foram limpas e o robo voltou a base.\n"
+msg_derrota: .asciiz "Derrota! A bateria esgotou fora da base.\n"
 entrada:     .space 64
 
 .text
@@ -110,7 +112,10 @@ status_mov:
     syscall
 
     jal   mostrar_mapa          # re-renderiza com a celula limpa e o R novo
-    j     loop_menu 
+    jal   verificar_fim
+    beq   $v0, 1, vitoria
+    beq   $v0, 2, derrota
+    j     loop_menu
 
 comando_estado:
     jal mostrar_estado
@@ -129,11 +134,43 @@ exibir_resposta:
     j loop_menu
 
 sair:
-    li $v0, 4
     la $a0, msg_saida
+    j finalizar
+
+vitoria:
+    la $a0, msg_vitoria
+    j finalizar
+
+derrota:
+    la $a0, msg_derrota
+
+# Os tres encerramentos usam o mesmo relatorio e nao retornam ao menu.
+finalizar:
+    li $v0, 4
     syscall
+    jal mostrar_estado
     li $v0, 10                  # Syscall 10: encerrar o programa.
     syscall
+
+# Retorna 0: em andamento, 1: vitoria, 2: derrota. Apenas consulta a memoria.
+# Usa temporarios e nao chama outros procedimentos, preservando $ra.
+verificar_fim:
+    li $v0, 0
+    lw $t0, robo_linha
+    lw $t1, robo_coluna
+    or $t0, $t0, $t1            # Ambos zero significa que o robo esta na base.
+    bnez $t0, verificar_fora_base
+    lw $t0, sujeirasRestantes
+    bnez $t0, fim_verificacao   # Na base com sujeira: pode continuar e recarregar.
+    li $v0, 1
+    jr $ra
+
+verificar_fora_base:
+    lw $t0, bateria
+    bnez $t0, fim_verificacao   # Fora da base, precisa de energia para continuar.
+    li $v0, 2
+fim_verificacao:
+    jr $ra
 
 # Recarrega somente na posicao da base (0,0).
 # Retorna 1 se recarregou ou 0 se esta fora da base; altera apenas bateria.
