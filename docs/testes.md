@@ -2,9 +2,9 @@
 
 ## Ambiente e evidências
 
-Este documento consolida os testes de integração e regressão executados em 30/11/2026. Os cenários do Incremento 07 correspondem ao núcleo em `e4f5362`; o Incremento 08 consolidou os registros. A seção GUI-01 acrescenta a validação da versão gráfica em `02c6e98`, que contém o commit `4b34097`. A GUI-02 registra a ampliação para 512×256 e o painel de indicadores, desenvolvidos a partir de `61f4a3a`.
+Este documento consolida os testes de integração e regressão executados em 30/11/2026. Os cenários do Incremento 07 correspondem ao núcleo em `e4f5362`; o Incremento 08 consolidou os registros. A seção GUI-01 acrescenta a validação da versão gráfica em `02c6e98`, que contém o commit `4b34097`. A GUI-02 registra a ampliação para 512×256 e o painel de indicadores, desenvolvidos a partir de `61f4a3a`. A GUI-03 acrescenta os avisos visuais, desenvolvidos a partir de `086a77b`.
 
-As execuções do núcleo ocorreram no MARS 4.5 por terminal no Linux. O ambiente de revisão é Ubuntu 24.04, com OpenJDK 21.0.13.1. Foram utilizadas pseudoinstruções, delayed branching desabilitado e montagem conjunta de `robo.asm` e `mapa.asm`. O Bitmap Display foi exercitado adicionalmente em janela na GUI-01 e na GUI-02; instalação em máquina nova e percurso manual completo pela IDE permanecem pendentes.
+As execuções do núcleo ocorreram no MARS 4.5 por terminal no Linux. O ambiente de revisão é Ubuntu 24.04, com OpenJDK 21.0.13.1. Foram utilizadas pseudoinstruções, delayed branching desabilitado e montagem conjunta de `robo.asm` e `mapa.asm`. O Bitmap Display foi exercitado adicionalmente em janela nas etapas GUI-01, GUI-02 e GUI-03; instalação em máquina nova e percurso manual completo pela IDE permanecem pendentes.
 
 Para reproduzir no Linux, após a preparação descrita no [README](../README.md), execute da raiz do repositório:
 
@@ -63,7 +63,7 @@ Uma cópia instrumentada de `tentar_mover` foi executada no MARS com um chamador
 
 Os retornos observados foram `1, 1, 0, 1, 0, 0, -1`. Os registradores preservados, o endereço de retorno e `$sp` foram restaurados. Antes do ajuste, o quadro de 12 bytes deixava `$sp % 8 = 4`; após o ajuste para 16 bytes, o resto foi zero nos sete caminhos. No programa real, `Q` e `D Q` terminaram com `$sp = 0x7fffeff8`.
 
-A contagem anterior de 271 linhas de instruções refere-se ao núcleo sem as rotinas gráficas; a GUI-01 possuía 356. A versão atual possui 400, conforme a análise estática detalhada na [ficha técnica](ficha-tecnica.md). A busca exaustiva por posição e conjunto de sujeiras visitadas confirmou o mínimo de 24 movimentos para limpar e voltar à base. Essas duas verificações são distintas dos testes executados no MARS.
+A contagem anterior de 271 linhas de instruções refere-se ao núcleo sem as rotinas gráficas; a GUI-01 possuía 356 e a GUI-02, 400. A versão atual possui 434, conforme a análise estática detalhada na [ficha técnica](ficha-tecnica.md). A busca exaustiva por posição e conjunto de sujeiras visitadas confirmou o mínimo de 24 movimentos para limpar e voltar à base. Essas duas verificações são distintas dos testes executados no MARS.
 
 Na consolidação documental, as opções `p`, `sm`, `nc`, `me`, `ae1` e `se2` foram conferidas no help do JAR e no [manual oficial](https://dpetersanderson.github.io/Help/MarsHelpCommand.html). Os nomes das opções da interface foram conferidos na documentação e no código do MARS. Essa consulta documental não substitui testes visuais; a execução do Bitmap Display está registrada abaixo.
 
@@ -75,9 +75,9 @@ As observações foram registradas a partir das execuções e dos logs/dumps pro
 
 | Verificação | Situação |
 | :--- | :--- |
-| Núcleo da simulação por terminal no Linux | 21 cenários aprovados e repetidos com as versões gráficas da GUI-01 e da GUI-02 |
+| Núcleo da simulação por terminal no Linux | 21 cenários aprovados e repetidos nas etapas GUI-01, GUI-02 e GUI-03 |
 | Instalação das dependências e download em uma máquina Linux nova | Pendente de execução integral; comandos conferidos com as fontes oficiais |
-| Bitmap Display original em janela no Linux | Aprovado na GUI-01 e na GUI-02, com execução automatizada e capturas |
+| Bitmap Display original em janela no Linux | Aprovado nas etapas GUI-01, GUI-02 e GUI-03, com execução automatizada e capturas |
 | Percurso manual completo de montagem e execução pela IDE | Pendente |
 | Instalação e execução no Windows/PowerShell | Pendente; instruções revisadas, sem execução nessa plataforma |
 | Acompanhamento manual passo a passo | Pendente; as verificações de registradores utilizaram instrumentação automatizada |
@@ -167,3 +167,47 @@ Um retângulo 1×1 em (63,31) escreveu a cor de teste em `0x10009ffc`, e o redes
 As sete imagens em [evidencias/gui-02](evidencias/gui-02/) são capturas reais do componente original do MARS: a inicial inclui as configurações da ferramenta; as demais mostram a área gráfica 512×256. Os auxiliares Java/Python foram usados somente para automação e conferência, fora do código do simulador.
 
 Os testes validam os estados e os desenhos concluídos. Não houve percurso manual completo pela IDE, execução em Windows, medição de desempenho ou avaliação de cintilação durante cada escrita. O HUD não possui textos, alertas, animações ou controles; os valores numéricos continuam disponíveis por `E`. Nenhuma funcionalidade de GUI-03 foi antecipada.
+
+## GUI-03 — Feedback visual dos eventos
+
+### Método
+
+A revisão partiu de `086a77b`, confirmado como a referência de `main` no GitHub. Foram revisadas as rotinas, as áreas gráficas, os pontos de chamada, os testes e as capturas anteriores. A alteração local já existente em `uso-ia.md` foi preservada.
+
+Os testes executaram o Assembly no MARS 4.5 com a ferramenta original `mars.tools.BitmapDisplay` aberta em janela no Linux, conectada antes da simulação. A configuração permaneceu em 512×256 pixels, unidades 8×8, base `0x10008000`. Um auxiliar automatizou as entradas, as seleções da ferramenta e a captura do componente original; não desenhou o mapa nem os avisos em outra biblioteca.
+
+Em cada execução, as 2.048 palavras do framebuffer foram comparadas com as cores e a geometria esperadas, incluindo a cor da bateria e o evento esperado para a sequência. Os 131.072 pixels do componente original foram comparados com essa memória. As sentinelas em `0x10007ffc` e `0x1000a000` permaneceram intactas. Também foram conferidos posição, bateria e contadores finais. As sete capturas selecionadas foram inspecionadas visualmente.
+
+### Resultados observados
+
+Cada execução começou com o mapa e os valores originais. `Q` foi acrescentado aos casos sem fim automático para capturar o último desenho; não cria outro aviso. A rota V e as repetições seguem a notação dos testes anteriores.
+
+| Teste | Entradas ou método | Resultado esperado | Resultado observado | Situação |
+| :--- | :--- | :--- | :--- | :--- |
+| F01 — Inicialização | `Q` | Bateria verde cheia, progresso vazio, evento neutro | (0,0), bateria 30, limpas 0, restantes 8; faixa preta; [captura](evidencias/gui-03/inicial.png) | Aprovado |
+| F02 — Bateria baixa | `(D A) × 12`, depois `D E Q` | 25 movimentos, (0,1), bateria 5 e barra âmbar | Valores exatos, nenhuma limpeza, faixa neutra; [captura](evidencias/gui-03/bateria-baixa.png). Execuções separadas confirmaram verde com 6 e âmbar com 1 | Aprovado |
+| F03 — Movimento bloqueado | `S D E Q`; separadamente `W E Q` | Parede e borda geram aviso laranja sem consumo adicional | Parede: (1,0), bateria 29; borda: (0,0), bateria 30; contadores intactos e faixa laranja; [captura da parede](evidencias/gui-03/bloqueio.png) | Aprovado |
+| F04 — Limpeza e persistência | `S D W E Q`; separadamente `S D`, depois `9`, `WW`, linha vazia, `E Q` | Movimento válido limpa o aviso; erros e consulta o preservam | Primeiro: (0,0), bateria 28, faixa preta; [captura](evidencias/gui-03/aviso-limpo.png). Segundo: (1,0), bateria 29, faixa laranja | Aprovado |
+| F05 — Recarga aceita | `D A R E Q`; separadamente `D A R D E Q` | Recuperar energia e indicar recarga; movimento seguinte limpa o aviso | Primeiro: bateria 30 na base e faixa verde-água; [captura](evidencias/gui-03/recarga.png). Segundo: (0,1), bateria 29, faixa preta; nenhuma limpeza nos dois casos | Aprovado |
+| F06 — Recarga rejeitada | `D R E Q`; separadamente `S D R E Q` | Manter energia e não mostrar sucesso | Primeiro: (0,1), bateria 29, faixa preta. Segundo: (1,0), bateria 29, aviso laranja anterior preservado | Aprovado |
+| F07 — Vitória | Rota V; separadamente `(D A) × 3` seguido da rota V | Base, limpeza completa e aviso verde final | Bateria 6, limpas 8, restantes 0 e faixa verde; [captura](evidencias/gui-03/vitoria.png). A outra execução venceu com bateria 0 e faixa verde | Aprovado |
+| F08 — Derrota | `D D`, depois `(A D) × 14` | Energia zero fora da base e aviso vermelho final | (0,2), bateria 0, limpas 1, restantes 7 e faixa vermelha; encerramento automático; [captura](evidencias/gui-03/derrota.png) | Aprovado |
+| F09 — Zero na base e recuperação | Três execuções: `(D A) × 15`, depois `E Q`, `W S A D E Q` ou `R E Q` | Barra vazia sem derrota, sem falso bloqueio por parede; recarga recupera a barra | Nos dois primeiros: bateria 0, faixa preta e saída voluntária; quatro rejeições por energia na segunda execução. No terceiro: bateria 30 verde, faixa verde-água; nenhuma limpeza | Aprovado |
+| F10 — Integridade | Comparações do framebuffer e chamador instrumentado | Estado, matriz, limites, áreas, registradores e retorno preservados | Todos os controles passaram; detalhes abaixo | Aprovado |
+| F11 — Regressão | 21 cenários do núcleo, com a ferramenta fechada | Mesmos consumos, mensagens, dados e encerramentos | Todos passaram, incluindo consultas, entradas longas e movimentos bloqueados | Aprovado |
+
+F01–F09 reúnem **18 execuções com o Bitmap Display conectado**. As comparações de pixels, palavras e sentinelas passaram em todas. A bateria baixa permaneceu proporcional à energia real; a área de evento não substituiu as barras.
+
+### Ensaios técnicos
+
+**F10 — Procedimentos:** uma cópia temporária do Assembly foi executada no MARS com sentinelas em `$s0`–`$s7` e um chamador alinhado. Foram exercitados os códigos de feedback 0, 1, 2, 3, 4, 99 e -1. Após cada chamada, foram conferidos os registradores preservados, `$sp`, `$v0` e a retomada do chamador. As 2.048 palavras foram verificadas para confirmar que somente o retângulo de eventos mudou para a cor esperada; códigos desconhecidos retornaram ao preto. Os 64 bytes contendo as variáveis do núcleo e a matriz permaneceram iguais após o redesenho, o HUD e os sete avisos.
+
+A instrumentação verificou o alinhamento de oito bytes dentro dos quatro procedimentos gráficos e os argumentos de cada chamada a `preencher_ret`: coordenadas e dimensões não negativas, `x + largura <= 64` e `y + altura <= 32`. As chamadas passaram. Esse código de diagnóstico ficou fora do repositório.
+
+**Análise estática:** a faixa em (33,14), de tamanho 30×4, fica entre a bateria em y=8–11 e o progresso em y=20–23. O endereço inicial e o cálculo do framebuffer permaneceram iguais; a faixa válida continua de `0x10008000` a `0x10009fff`, com última palavra em `0x10009ffc`. Não foram criadas variáveis persistentes de evento nem cópias do estado. As rotinas do núcleo e a matriz não receberam alterações. As mensagens são carregadas depois dos desenhos, e os resultados do núcleo são avaliados antes das chamadas gráficas.
+
+**F11 — Núcleo:** os 21 cenários T01–T08, A01–A09 e B1–B4 foram repetidos com as novas chamadas ativas e o Bitmap Display fechado. A verificação comparou cada mapa textual, relatório, mensagem, quantidade de menus e dump dos dados com os resultados anteriores. Os sete caminhos instrumentados de `tentar_mover` também passaram, com os mesmos retornos e alinhamento. O programa continua funcionando pelo console independentemente da ferramenta gráfica.
+
+### Evidências e pendências
+
+As sete imagens em [evidencias/gui-03](evidencias/gui-03/) são capturas reais do componente original: inicialização, bateria baixa, bloqueio, aviso limpo, recarga, vitória e derrota. A inicial inclui a configuração; as demais mostram a área gráfica 512×256.

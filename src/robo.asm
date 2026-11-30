@@ -86,6 +86,8 @@ chama_mover:
     j     status_mov
 
 move_bloqueado:
+    li    $a0, 1
+    jal   desenhar_feedback
     la    $a0, msg_bloqueado
     li    $v0, 4
     syscall
@@ -132,6 +134,8 @@ comando_recarga:
     la $a0, msg_fora_base
     beqz $v0, exibir_resposta
     jal desenhar_hud            # A recarga muda a barra, mas nao muda o mapa.
+    li $a0, 2
+    jal desenhar_feedback
     la $a0, msg_recarga
     j exibir_resposta
 
@@ -145,10 +149,14 @@ sair:
     j finalizar
 
 vitoria:
+    li $a0, 3
+    jal desenhar_feedback       # O mapa e as barras ja mostram os valores finais.
     la $a0, msg_vitoria
     j finalizar
 
 derrota:
+    li $a0, 4
+    jal desenhar_feedback
     la $a0, msg_derrota
 
 # Os tres encerramentos usam o mesmo relatorio e nao retornam ao menu.
@@ -465,6 +473,7 @@ exibir_mapa_grafico:
     sw    $s3, 4($sp)
     sw    $s4, 0($sp)
  
+    # O fundo tambem limpa o aviso anterior na inicializacao e ao mover.
     li    $a0, 0
     li    $a1, 0
     li    $a2, 64
@@ -542,7 +551,7 @@ gl_robo:
     jr    $ra
 
 # desenhar_hud: consulta o estado sem alterar as variaveis da simulacao.
-# Barra verde: 1 unidade grafica por energia; barra azul: 24 unidades no total.
+# Bateria: 1 unidade grafica por energia; progresso azul: 24 unidades no total.
 # Usa temporarios apenas entre chamadas e salva $ra em um quadro alinhado.
 desenhar_hud:
     addiu $sp, $sp, -8
@@ -576,6 +585,10 @@ desenhar_hud:
     lw    $a2, bateria
     li    $a3, 4
     li    $t9, 0x0050C850
+    blez  $a2, hud_bateria
+    bgt   $a2, 5, hud_bateria
+    li    $t9, 0x00FFC107       # De 1 a 5: aviso visual, sem alterar as regras.
+hud_bateria:
     jal   preencher_ret
 
     # Com oito sujeiras, cada limpeza preenche tres unidades da barra azul.
@@ -592,6 +605,41 @@ hud_progresso:
     li    $a1, 20
     li    $a3, 4
     li    $t9, 0x000096DC
+    jal   preencher_ret
+
+    lw    $ra, 4($sp)
+    addiu $sp, $sp, 8
+    jr    $ra
+
+# desenhar_feedback: $a0 = 0 neutro, 1 bloqueio, 2 recarga, 3 vitoria, 4 derrota.
+# Preenche apenas a area entre as barras; nao altera o estado nem $v0.
+# Preserva $ra em um quadro alinhado e nao usa registradores $s.
+desenhar_feedback:
+    addiu $sp, $sp, -8
+    sw    $ra, 4($sp)
+
+    li    $t9, 0x00000000       # Neutro ou codigo desconhecido: fundo preto.
+    beq   $a0, 1, feedback_bloqueio
+    beq   $a0, 2, feedback_recarga
+    beq   $a0, 3, feedback_vitoria
+    beq   $a0, 4, feedback_derrota
+    j     feedback_preencher
+feedback_bloqueio:
+    li    $t9, 0x00FFA500
+    j     feedback_preencher
+feedback_recarga:
+    li    $t9, 0x0000C8B4
+    j     feedback_preencher
+feedback_vitoria:
+    li    $t9, 0x0050C850
+    j     feedback_preencher
+feedback_derrota:
+    li    $t9, 0x00DC3232
+feedback_preencher:
+    li    $a0, 33
+    li    $a1, 14
+    li    $a2, 30
+    li    $a3, 4
     jal   preencher_ret
 
     lw    $ra, 4($sp)

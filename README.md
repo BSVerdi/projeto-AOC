@@ -8,7 +8,7 @@ O projeto foi desenvolvido por **Luiz Moloni e Breno Silveira** para a disciplin
 
 O simulador oferece movimentação manual com verificação de paredes e limites, limpeza automática, bateria, recarga na estação e consulta de estado. Os comandos são lidos como texto; entradas vazias, espaços adicionais e múltiplos caracteres são rejeitados. Letras maiúsculas e minúsculas são aceitas.
 
-O ambiente também pode ser acompanhado no Bitmap Display do MARS, com um painel lateral de bateria e progresso da limpeza. A visualização gráfica é opcional: o mapa textual e os comandos continuam disponíveis pelo console.
+O ambiente também pode ser acompanhado no Bitmap Display do MARS, com um painel lateral de bateria, progresso da limpeza e avisos de eventos. A visualização gráfica é opcional: o mapa textual e os comandos continuam disponíveis pelo console.
 
 Cada movimento válido consome uma unidade de bateria, mesmo ao revisitar uma célula limpa. Entrar em uma célula com sujeira substitui `*` por `.`, incrementa o contador de limpas e decrementa o de sujeiras restantes. Revisitar a mesma célula não aumenta novamente o contador. Movimentos bloqueados não alteram o estado.
 
@@ -170,21 +170,29 @@ Clique em **Connect to MIPS**; o botão passa a indicar **Disconnect from MIPS**
 | Base | Verde — `#50C850` |
 | Robô | Vermelho — `#DC3232` |
 | Fundo e separação entre células | Preto — `#000000` |
-| Bateria disponível, barra superior | Verde — `#50C850` |
+| Bateria acima de 5, barra superior | Verde — `#50C850` |
+| Bateria entre 1 e 5, barra superior | Âmbar — `#FFC107` |
 | Progresso da limpeza, barra inferior | Azul — `#0096DC` |
 | Parte não preenchida das barras e divisória | Cinza escuro — `#404040` |
+| Evento neutro, faixa entre as barras | Preto — `#000000` |
+| Movimento bloqueado por parede ou borda | Laranja — `#FFA500` |
+| Recarga realizada | Verde-água — `#00C8B4` |
+| Vitória | Verde — `#50C850` |
+| Derrota | Vermelho — `#DC3232` |
 
-![Mapa e painel iniciais na ferramenta Bitmap Display do MARS](docs/evidencias/gui-02/inicial.png)
+![Mapa e painel iniciais na ferramenta Bitmap Display do MARS](docs/evidencias/gui-03/inicial.png)
 
-O mapa ocupa a esquerda; o painel ocupa a direita, separado por uma linha cinza. A barra verde superior tem capacidade de 30 unidades gráficas: cada movimento válido reduz uma unidade e uma recarga autorizada restaura a barra imediatamente. A barra azul inferior tem capacidade de 24 unidades: cada uma das oito sujeiras efetivamente limpas preenche três unidades. Revisitar uma célula limpa não aumenta o progresso. O cinza indica a capacidade ainda não preenchida; com bateria zero, toda a barra superior fica cinza.
+O mapa ocupa a esquerda; o painel ocupa a direita, separado por uma linha cinza. A barra superior tem capacidade de 30 unidades gráficas: cada movimento válido reduz uma unidade e uma recarga autorizada restaura a barra imediatamente. Ela fica âmbar enquanto a bateria estiver entre 1 e 5; esse aviso não muda as regras de energia. A barra azul inferior tem capacidade de 24 unidades: cada uma das oito sujeiras efetivamente limpas preenche três unidades. Revisitar uma célula limpa não aumenta o progresso. O cinza indica a capacidade ainda não preenchida; com bateria zero, toda a barra superior fica cinza.
 
-O mapa e o painel aparecem ao iniciar e são redesenhados após cada movimento válido, incluindo a limpeza automática e o movimento que encerra a missão. O robô é um quadrado vermelho centralizado na célula, preservando a cor da base ou do piso ao redor. Ao sair de uma célula suja que acabou de limpar, seu fundo fica cinza claro. A recarga atualiza apenas o painel. Movimentos bloqueados, comandos inválidos e consultas não alteram os indicadores. A imagem final permanece após vitória, derrota ou saída voluntária.
+O mapa e o painel aparecem ao iniciar e são redesenhados após cada movimento válido, incluindo a limpeza automática e o movimento que encerra a missão. O robô é um quadrado vermelho centralizado na célula, preservando a cor da base ou do piso ao redor. Ao sair de uma célula suja que acabou de limpar, seu fundo fica cinza claro. A recarga atualiza apenas o painel. Bloqueios não redesenham o mapa nem as barras: alteram somente a faixa de eventos.
 
-A visualização depende das dimensões e do endereço acima. Não há títulos ou números desenhados, animações, alertas de energia ou controles gráficos. Use `E` para consultar os valores numéricos exatos. O programa também funciona quando a ferramenta está fechada.
+A faixa entre as barras começa preta. Bloqueio por parede ou borda mostra laranja; recarga aceita mostra verde-água. O próximo movimento válido limpa o aviso, e outro bloqueio ou recarga pode substituí-lo. Consultas, entradas inválidas, recargas rejeitadas e tentativas sem energia preservam o último aviso. A falta de energia não gera aviso de colisão. Vitória e derrota mostram a cor correspondente depois do desenho final, que permanece visível após o encerramento. `Q` mantém a última imagem, sem aviso próprio.
+
+A visualização depende das dimensões e do endereço acima. Não há títulos ou números desenhados, animações, temporizadores, sons ou controles gráficos. Use `E` para consultar os valores numéricos exatos e o console para ler as mensagens. O programa também funciona quando a ferramenta está fechada.
 
 ## Validação e limitações
 
-A GUI-01 validou o mapa gráfico original. A GUI-02 verificou o painel na ferramenta original do MARS em janela no Linux, com conexão anterior à execução e capturas do componente visual. Passaram 16 execuções gráficas, verificações de memória e registradores e a repetição dos 21 cenários do núcleo com o Bitmap Display fechado. As imagens, os resultados e a distinção entre testes visuais e verificações de memória estão em [docs/testes.md](docs/testes.md). O percurso manual completo pela IDE e a execução em Windows permanecem pendentes.
+A GUI-01 validou o mapa gráfico e a GUI-02 acrescentou o painel. Na GUI-03, passaram 18 execuções na ferramenta original do MARS em janela no Linux, verificações de memória e registradores e a repetição dos 21 cenários do núcleo com o Bitmap Display fechado. As imagens, os resultados e a distinção entre testes visuais e verificações de memória estão em [docs/testes.md](docs/testes.md). O percurso manual completo pela IDE e a execução em Windows permanecem pendentes.
 
 O mapa é fixo, o controle é manual e não há previsão de energia para retorno ou reinício interno da missão.
 
@@ -203,7 +211,8 @@ projeto-AOC/
     ├── uso-ia.md
     └── evidencias/
         ├── gui-01/  # validação do mapa gráfico
-        └── gui-02/  # painel de bateria e progresso
+        ├── gui-02/  # painel de bateria e progresso
+        └── gui-03/  # avisos de energia e eventos
 ```
 
 `robo.asm` contém o fluxo principal, os comandos e os procedimentos. `mapa.asm` define o ambiente e o estado da simulação. A [ficha técnica](docs/ficha-tecnica.md) explica estruturas, registradores e procedimentos; os [testes](docs/testes.md) apresentam entradas e resultados; o [registro de uso de IA](docs/uso-ia.md) descreve o apoio recebido e sua verificação.
