@@ -1,120 +1,162 @@
-# CleanMIPS — Robô Aspirador — CRIATHON MIPS
+# CleanMIPS — Robô Aspirador
 
-Simulação de um **robô aspirador** em **Assembly MIPS**, executada no simulador **MARS**.
-O robô percorre uma grade, limpa as células com sujeira, gasta bateria a cada movimento e tenta limpar todo o mapa antes de ficar sem energia.
+O CleanMIPS é um simulador de robô aspirador em Assembly MIPS, executado no MARS 4.5. O usuário movimenta o robô por um ambiente 6×6, limpa as células com sujeira e administra a bateria até concluir a missão ou ficar sem energia fora da base.
 
-> Projeto da disciplina **Arquitetura e Organização de Computadores** — CRIATHON MIPS
-> (Prof.ª Denise Stringhini • ICT/Unifesp).
+O projeto foi desenvolvido por **Luiz Moloni e Breno Silveira** para a disciplina **Arquitetura e Organização de Computadores**, da **UNIFESP — ICT**, sob orientação da **Prof.ª Denise Stringhini**, no contexto do CRIATHON MIPS.
 
-## Sobre o produto
+## Funcionamento
 
-O CleanMIPS é um simulador interativo de um robô aspirador em MIPS. Uma **matriz** representará o ambiente com três tipos de célula:
+O simulador oferece movimentação manual com verificação de paredes e limites, limpeza automática, bateria, recarga na estação e consulta de estado. Os comandos são lidos como texto; entradas vazias, espaços adicionais e múltiplos caracteres são rejeitados. Letras maiúsculas e minúsculas são aceitas.
 
-- `#` — **parede** (impassável)
-- `.` — **célula livre** (já limpa)
-- `*` — **célula com sujeira**
+Cada movimento válido consome uma unidade de bateria, mesmo ao revisitar uma célula limpa. Entrar em uma célula com sujeira substitui `*` por `.`, incrementa o contador de limpas e decrementa o de sujeiras restantes. Revisitar a mesma célula não aumenta novamente o contador. Movimentos bloqueados não alteram o estado.
 
-O usuário comandará o robô por **controle manual**. A cada movimento o robô **gastará energia** e **limpará a célula que ocupar**. O programa manterá o **mapa**, a **bateria** e o **contador de células limpas**, e encerrará quando não houver mais sujeira (vitória) ou quando a bateria se esgotar (derrota).
+A bateria começa com 30 unidades. A recarga é manual, permitida somente em (0,0), e restaura exatamente 30 unidades. Na base, bateria zero ainda permite consultar, recarregar ou sair enquanto houver sujeira.
 
-## Como funciona
+A missão termina por:
 
-**Implementado — Incremento 01:** boas-vindas, menu com comandos WASD, leitura e validação de comandos, mensagens provisórias, repetição do menu e encerramento pela opção `Q`.
+- **Vitória:** todas as sujeiras foram removidas e o robô retornou à base, inclusive se chegar com bateria zero.
+- **Derrota:** a bateria chega a zero fora da base, imediatamente após o movimento que consumiu a última unidade.
+- **Saída voluntária:** o usuário informa `Q`, independentemente do progresso.
 
-**Planejado para os próximos incrementos:**
+Limpar a última sujeira fora da base não encerra a missão: ainda é necessário voltar. Todos os encerramentos apresentam os indicadores finais.
 
-1. O MARS exibe o mapa inicial com o robô em uma célula livre.
-2. A cada tecla de movimento o programa:
-   - **valida** o destino (parede ou fora do mapa bloqueiam o movimento e não gastam bateria);
-   - **desconta** energia da bateria;
-   - **move** o robô e **limpa** a célula ocupada;
-   - **atualiza** o contador de células limpas e reexibe o mapa.
-3. **Vitória:** todas as células `*` foram limpas.
-4. **Derrota:** a bateria chega a zero e ainda há sujeira no mapa.
-5. O usuário pode encerrar a qualquer momento.
+## Ambiente e comandos
 
-## Comandos de interação
+O mapa inicial armazenado em `src/mapa.asm` é:
 
-Digite uma opção e pressione **Enter**. Todos os comandos aceitam letras maiúsculas ou minúsculas:
-
-| Opção | Comando | Comportamento atual |
-| :---: | :------ | :------------------ |
-| `W` | Mover para **cima** | Reconhece o comando; movimento ainda não implementado |
-| `S` | Mover para **baixo** | Reconhece o comando; movimento ainda não implementado |
-| `A` | Mover para **esquerda** | Reconhece o comando; movimento ainda não implementado |
-| `D` | Mover para **direita** | Reconhece o comando; movimento ainda não implementado |
-| `E` | Consultar estado | Informa que a consulta será implementada posteriormente |
-| `Q` | Sair | Encerra a execução |
-
-**Entradas inválidas:** a leitura é feita como string. Comandos fora de WASD, `E` e `Q`, linhas vazias e comandos com mais de um caractere (inclusive espaços) são rejeitados com mensagem de erro. O menu reaparece após cada comando, exceto ao selecionar `Q`.
-
-## Como executar
-
-### Pré-requisitos
-
-- **MARS** (MIPS Assembler and Runtime Simulator) 4.5, com Java instalado.
-
-### Passos
-
-1. Clone o repositório:
-
-   ```bash
-   git clone https://github.com/BSVerdi/projeto-AOC.git
-   ```
-
-2. Abra o MARS e carregue `src/robo.asm` em **File > Open**.
-3. Monte o programa em **Run > Assemble** e execute em **Run > Go**.
-4. Digite os comandos no console **Run I/O**, pressionando Enter após cada opção.
-
-### Configuração do MARS
-
-Mantenha as pseudoinstruções habilitadas e a opção **Delayed branching** desabilitada (configuração padrão). O arquivo `src/robo.asm` funciona sozinho; não é necessário carregar `src/mapa.asm`.
-
-## Estrutura do repositório
-
-```
-├── README.md
-├── src/
-│ ├── robo.asm # arquivo principal: menu interativo
-│ └── mapa.asm # reservado para dados do ambiente; ainda vazio
-└── docs/
-  ├── ficha-tecnica.md
-  ├── testes.md
-  └── uso-ia.md
-
+```text
+B.*.#.
+.#.*..
+*..#.*
+.*....
+.#*.#.
+*...*.
 ```
 
-## Limitações
+| Símbolo | Significado |
+| :---: | :--- |
+| `.` | Célula livre |
+| `#` | Parede ou obstáculo |
+| `*` | Célula com sujeira |
+| `B` | Base de recarga |
+| `R` | Posição visual do robô |
 
-O menu apenas reconhece comandos e apresenta mensagens. Matriz, coordenadas, obstáculos,limpeza, bateria, recarga, vitória/derrota, movimentação automática e interface gráfica ficam para os próximos incrementos.
+São 36 células: 22 livres, 5 paredes, 8 sujeiras e 1 base. Linha e coluna começam em zero. O robô inicia em (0,0); suas coordenadas são armazenadas separadamente. Por isso, a primeira linha aparece como `R.*.#.` no console, mas a matriz mantém `B` nessa posição.
 
-## Validação do menu
+Digite um comando e pressione **Enter**:
 
-Execute cada sequência no console, pressionando Enter após cada entrada:
+| Comando | Operação |
+| :---: | :--- |
+| `W` | Mover para cima |
+| `A` | Mover para a esquerda |
+| `S` | Mover para baixo |
+| `D` | Mover para a direita |
+| `E` | Consultar posição, bateria, limpeza e progresso |
+| `R` | Recarregar na base |
+| `Q` | Encerrar voluntariamente |
 
-| Cenário | Entradas | Resultado esperado |
-| :------ | :------- | :----------------- |
-| Movimento para cima | `W`, `Q` | Reconhece cima, informa que não há movimento implementado e encerra |
-| Consulta de estado | `E`, `Q` | Exibe a mensagem provisória e encerra |
-| Entradas inválidas | `9`, `x`, `Q` | Exibe dois erros, permite nova tentativa e encerra |
-| Repetição | `W`, `S`, `A`, `D`, `E`, `Q` | Responde a todos os comandos e reapresenta o menu até sair |
-| Encerramento | `Q` | Exibe despedida e termina sem reapresentar o menu |
+Após `D`, `D`, `E`, a consulta mostra:
 
-**Resultado observado:** os cinco cenários passaram no MARS 4.5 via linha de comando, com pseudoinstruções habilitadas e delayed branching desabilitado.
-Também foram reconhecidas as quatro direções, a consulta e a saída com letras maiúsculas e minúsculas. 
-Foram rejeitados os comandos com linhas vazias, `10`, `0a`, `W `, ` W`, `-1` e uma linha com 200 caracteres. Todas as execuções terminaram com a mensagem de despedida e código de saída zero.
+```text
+===== ESTADO DO ROBO =====
+Posicao: (0, 2)
+Bateria: 28/30
+Celulas limpas: 1/8
+Sujeiras restantes: 7
+Progresso: 12%
+==========================
+```
 
-A interface gráfica do MARS não foi testada.
+## Instalação e execução
 
-Para repetir pelo terminal, com o JAR do MARS disponível:
+São necessários Java, Git e o JAR do MARS 4.5. Guarde o simulador em uma pasta permanente, fora do repositório. Os exemplos usam `Tools/MARS` na pasta pessoal; o JAR não precisa ser incluído no Git.
+
+O arquivo usado nos testes está disponível na [release oficial do MARS 4.5](https://github.com/dpetersanderson/MARS/releases/tag/v.4.5.1). Baixe o arquivo `Mars4_5.jar`, não os arquivos ZIP/TAR de código-fonte.
+
+### Linux — Ubuntu 24.04
+
+A execução por terminal foi verificada em Ubuntu 24.04 com OpenJDK 21. Em outras distribuições, adapte a instalação dos pacotes ao gerenciador disponível. Para Ubuntu 24.04, os comandos seguem as orientações de [Java no Ubuntu](https://ubuntu.com/developers/docs/howto/java-setup/) e [Git no Linux](https://git-scm.com/install/linux):
 
 ```bash
-java -jar /caminho/Mars4_5.jar nc me ae1 se2 src/robo.asm
+sudo apt update
+sudo apt install openjdk-21-jdk git curl
+java -version
+git --version
 ```
 
-## Vídeo final
+Em uma pasta onde deseja manter o projeto, clone o repositório e baixe o simulador:
 
-Demonstração final do Robô Aspirador
+```bash
+git clone https://github.com/BSVerdi/projeto-AOC.git
+cd projeto-AOC
+mkdir -p "$HOME/Tools/MARS"
+curl -fL "https://github.com/dpetersanderson/MARS/releases/download/v.4.5.1/Mars4_5.jar" -o "$HOME/Tools/MARS/Mars4_5.jar"
+java -jar "$HOME/Tools/MARS/Mars4_5.jar"
+```
 
-## Integrantes
+Siga a configuração da interface descrita abaixo. Como alternativa, com o terminal na raiz do projeto, execute diretamente:
 
-Luiz Moloni & Breno Silveira
+```bash
+java -jar "$HOME/Tools/MARS/Mars4_5.jar" nc me ae1 se2 sm p src/robo.asm
+```
+
+### Windows — PowerShell
+
+As instruções foram conferidas com as fontes oficiais, mas não executadas em Windows. Com o WinGet disponível no Windows 10/11, instale Java e Git conforme as orientações da [Microsoft para OpenJDK](https://learn.microsoft.com/en-us/java/openjdk/install) e do [Git para Windows](https://git-scm.com/install/windows):
+
+```powershell
+winget install --id Microsoft.OpenJDK.17 -e --source winget
+winget install --id Git.Git -e --source winget
+```
+
+Se o WinGet não estiver disponível, utilize os instaladores indicados nessas páginas. Reabra o PowerShell após a instalação para atualizar o PATH e verifique:
+
+```powershell
+java -version
+git --version
+```
+
+Em uma pasta onde deseja manter o projeto:
+
+```powershell
+git clone https://github.com/BSVerdi/projeto-AOC.git
+Set-Location projeto-AOC
+New-Item -ItemType Directory -Force -Path "$HOME\Tools\MARS" | Out-Null
+Invoke-WebRequest -Uri "https://github.com/dpetersanderson/MARS/releases/download/v.4.5.1/Mars4_5.jar" -OutFile "$HOME\Tools\MARS\Mars4_5.jar"
+java -jar "$HOME\Tools\MARS\Mars4_5.jar"
+```
+
+Siga a mesma configuração da interface. Para executar pelo PowerShell, na raiz do projeto:
+
+```powershell
+java -jar "$HOME\Tools\MARS\Mars4_5.jar" nc me ae1 se2 sm p src/robo.asm
+```
+
+### Configuração da interface do MARS
+
+1. Em **File > Open**, abra `src/robo.asm` e mantenha esse arquivo selecionado.
+2. Em **Settings**, habilite **Assemble all files in directory** e **Permit extended (pseudo) instructions and formats**.
+3. Habilite **Initialize Program Counter to global 'main' if defined** e deixe **Delayed branching** desabilitado.
+4. Selecione **Run > Assemble** (F3) e depois **Run > Go** (F5).
+5. Informe os comandos na aba **Run I/O**, pressionando Enter após cada um.
+
+Os dois arquivos Assembly devem ser montados juntos: `mapa.asm` declara os símbolos globais usados por `robo.asm`. Erros como símbolo `mapa` ou `bateria` não encontrado indicam que a montagem conjunta deve ser conferida.
+
+Na linha de comando, `p` monta os arquivos do diretório e `sm` inicia em `main`; `nc` omite o aviso inicial do simulador, `me` separa suas mensagens da saída do programa, e `ae1/se2` definem códigos de saída para erros. As opções foram conferidas no [manual de execução do MARS](https://dpetersanderson.github.io/Help/MarsHelpCommand.html). As configurações da interface e da linha de comando são independentes.
+
+## Estrutura e documentação
+
+```text
+projeto-AOC/
+├── README.md
+├── LICENSE
+├── src/
+│   ├── robo.asm
+│   └── mapa.asm
+└── docs/
+    ├── ficha-tecnica.md
+    ├── testes.md
+    └── uso-ia.md
+```
+
+`robo.asm` contém o fluxo principal, os comandos e os procedimentos. `mapa.asm` define o ambiente e o estado da simulação. A [ficha técnica](docs/ficha-tecnica.md) explica estruturas, registradores e procedimentos; os [testes](docs/testes.md) apresentam entradas e resultados; o [registro de uso de IA](docs/uso-ia.md) descreve o apoio recebido e sua verificação.
