@@ -138,11 +138,11 @@ java -jar "$HOME\Tools\MARS\Mars4_5.jar" nc me ae1 se2 sm p src/robo.asm
 
 1. Em **File > Open**, abra `src/robo.asm` e mantenha esse arquivo selecionado.
 2. Em **Settings**, habilite **Assemble all files in directory** e **Permit extended (pseudo) instructions and formats**.
-3. Habilite **Initialize Program Counter to global 'main' if defined** e deixe **Delayed branching** desabilitado.
+3. Habilite **Initialize Program Counter to global 'main' if defined** e deixe **Delayed branching** desabilitado. Para digitar no console, desabilite **Popup dialog for input syscalls (5,6,7,8,12)**.
 4. Selecione **Run > Assemble** (F3).
-5. Para acompanhar o mapa gráfico, configure e conecte o Bitmap Display conforme a seção abaixo, antes de executar.
+5. Ajuste **Run speed** para **at max (no interaction)**. Para acompanhar o mapa gráfico, abra, configure e conecte o Bitmap Display conforme a seção abaixo, antes de executar.
 6. Selecione **Run > Go** (F5).
-7. Informe os comandos na aba **Run I/O**, pressionando Enter após cada um.
+7. Informe os comandos na aba **Run I/O**, pressionando Enter após cada um. Observe o HUD e espere a próxima solicitação antes de enviar outro comando.
 
 Os dois arquivos Assembly devem ser montados juntos: `mapa.asm` declara os símbolos globais usados por `robo.asm`. Erros como símbolo `mapa` ou `bateria` não encontrado indicam que a montagem conjunta deve ser conferida.
 
@@ -160,7 +160,13 @@ Depois de montar o programa, abra **Tools > Bitmap Display**. Utilize exatamente
 | Display Height in Pixels | 256 |
 | Base address for display | `0x10008000 ($gp)` |
 
-Clique em **Connect to MIPS**; o botão passa a indicar **Disconnect from MIPS**. Só então execute em **Run > Go** e digite os comandos no **Run I/O**. A ferramenta acompanha escritas na memória, por isso deve ser conectada antes da execução. Se foi aberta tarde ou teve a configuração alterada, reinicie a execução do programa, conectando-a antes de executar novamente.
+Clique em **Connect to MIPS**; o botão passa a indicar **Disconnect from MIPS**. Só então execute em **Run > Go** e digite os comandos no **Run I/O**. Posicione o Bitmap Display de modo que o console também fique visível. A ferramenta acompanha escritas na memória, por isso precisa estar preparada antes da execução.
+
+Se o programa já estiver aguardando um comando e a ferramenta ainda não estiver aberta, digite `Q` primeiro. Depois abra, configure e conecte o Bitmap Display, use **Run > Reset** e execute novamente com F5. Na GUI-04, abrir a ferramenta enquanto a syscall de entrada aguardava o console reproduziu um bloqueio interno do MARS. Se a IDE já deixou de responder, reabra o MARS e faça a preparação antes de executar.
+
+O botão **Reset** dentro do Bitmap Display limpa sua imagem; ele não reinicia o robô. Uma consulta `E` não refaz esse desenho, pois é somente de leitura. Para reiniciar um cenário, encerre com `Q`, use **Run > Reset** na janela principal e confira a conexão antes de executar novamente.
+
+O nome **at max (no interaction)** refere-se à atualização por instrução das tabelas internas do MARS; o console e o Bitmap Display continuam funcionando. Velocidades reduzidas percorrem lentamente os laços de desenho e podem fazer um aviso parecer ausente enquanto ele ainda está sendo construído. Para a apresentação, use a velocidade máxima e comandos individuais.
 
 | Elemento | Cor RGB |
 | :--- | :--- |
@@ -192,9 +198,27 @@ A caixa entre as barras começa em `PRONTO`. Bloqueio por parede ou borda mostra
 
 A visualização depende das dimensões e do endereço acima. A fonte é pequena e limitada às letras, dígitos e separador usados pelo painel, sem acentos ou minúsculas. Não há animações, temporizadores, sons ou controles gráficos. Use `E` para consultar também coordenadas, sujeiras restantes e percentual de limpeza. O programa continua funcionando pelo console quando a ferramenta está fechada.
 
+### Conferência manual para a apresentação
+
+Comece em uma execução nova, mantendo console e mapa visíveis. Digite cada comando separadamente, seguido de Enter, e observe o resultado antes de continuar:
+
+| Comando | Resultado esperado |
+| :---: | :--- |
+| `S` | Robô em (1,0), bateria 29/30 e `PRONTO` |
+| `D` | Parede bloqueia o movimento; permanece em (1,0), com 29/30 e `TRAVADO` |
+| `E` | Consulta confirma os valores; `TRAVADO` permanece |
+| `W` | Retorno à base, bateria 28/30 e `PRONTO` |
+| `R` | Bateria 30/30 e `RECARGA`, visível durante a espera pelo próximo comando |
+| `D` | Robô em (0,1), bateria 29/30 e retorno a `PRONTO` |
+| `Q` | Saída voluntária com relatório final, mantendo o último desenho |
+
+As rotas de vitória, derrota e os limites de energia estão em [docs/testes.md](docs/testes.md). Use uma nova execução para cada cenário. Enviar movimentos em sequência sem observar a espera pode substituir um aviso antes de sua leitura.
+
 ## Validação e limitações
 
-A GUI-01 validou o mapa, a GUI-02 acrescentou as barras e a GUI-03, os avisos. Na GUI-03.5, passaram 26 execuções na ferramenta original do MARS em janela no Linux, ensaios da fonte, dos números e das convenções MIPS e os 21 cenários do núcleo. As mensagens foram inspecionadas no tamanho nativo e em cópias de análise em escala de cinza. As imagens, os resultados e as limitações estão em [docs/testes.md](docs/testes.md). O percurso manual completo pela IDE, a execução em Windows e testes com usuários permanecem pendentes.
+A GUI-04 verificou a atualização durante a execução na IDE original do MARS no Linux, com comandos individuais no Run I/O e capturas reais da tela enquanto o programa aguardava entrada. Essa interação foi automatizada; não corresponde a um teste manual por uma pessoa. Bloqueio, recarga, energia e encerramentos ficaram coerentes com o console. O Assembly foi preservado, e os 21 cenários do núcleo e os ensaios técnicos passaram novamente. As evidências e a distinção entre métodos estão em [docs/testes.md](docs/testes.md).
+
+O JAR foi instalado no caminho permanente indicado neste README e utilizado na validação. Instalação das dependências numa máquina nova, execução em Windows e validação manual por uma pessoa permanecem pendentes. O bloqueio ao abrir a ferramenta durante a espera por entrada é uma limitação do MARS; a preparação anterior ao Go evita essa condição no fluxo testado.
 
 O mapa é fixo, o controle é manual e não há previsão de energia para retorno ou reinício interno da missão.
 
@@ -215,7 +239,8 @@ projeto-AOC/
         ├── gui-01/  # validação do mapa gráfico
         ├── gui-02/  # painel de bateria e progresso
         ├── gui-03/  # avisos de energia e eventos
-        └── gui-03.5/  # rótulos, valores e mensagens no HUD
+        ├── gui-03.5/  # rótulos, valores e mensagens no HUD
+        └── gui-04/  # atualização durante a execução na IDE
 ```
 
 `robo.asm` contém o fluxo principal, os comandos e os procedimentos. `mapa.asm` define o ambiente e o estado da simulação. A [ficha técnica](docs/ficha-tecnica.md) explica estruturas, registradores e procedimentos; os [testes](docs/testes.md) apresentam entradas e resultados; o [registro de uso de IA](docs/uso-ia.md) descreve o apoio recebido e sua verificação.

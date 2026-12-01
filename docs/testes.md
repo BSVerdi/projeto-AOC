@@ -2,9 +2,9 @@
 
 ## Ambiente e evidências
 
-Este documento consolida os testes de integração e regressão executados em 30/11/2026. Os cenários do Incremento 07 correspondem ao núcleo em `e4f5362`; o Incremento 08 consolidou os registros. A GUI-01 validou o mapa gráfico em `02c6e98`; a GUI-02 ampliou o display e acrescentou o painel a partir de `61f4a3a`; a GUI-03 acrescentou avisos a partir de `086a77b`. A GUI-03.5 inclui rótulos, números e mensagens, desenvolvidos a partir de `f97ddd4`.
+Este documento consolida os testes de integração e regressão executados em 30/11/2026. Os cenários do Incremento 07 correspondem ao núcleo em `e4f5362`; o Incremento 08 consolidou os registros. A GUI-01 validou o mapa gráfico em `02c6e98`; a GUI-02 ampliou o display e acrescentou o painel a partir de `61f4a3a`; a GUI-03 acrescentou avisos a partir de `086a77b`. A GUI-03.5 inclui rótulos, números e mensagens, desenvolvidos a partir de `f97ddd4`. A GUI-04 verifica a atualização durante a execução na IDE, sobre `c826616`, sem alterações no Assembly.
 
-As execuções do núcleo ocorreram no MARS 4.5 por terminal no Linux. O ambiente de revisão é Ubuntu 24.04, com OpenJDK 21.0.13.1. Foram utilizadas pseudoinstruções, delayed branching desabilitado e montagem conjunta de `robo.asm` e `mapa.asm`. O Bitmap Display foi exercitado adicionalmente em janela nas etapas GUI-01, GUI-02, GUI-03 e GUI-03.5; instalação em máquina nova e percurso manual completo pela IDE permanecem pendentes.
+As execuções do núcleo ocorreram no MARS 4.5 por terminal no Linux. O ambiente de revisão é Ubuntu 24.04, com OpenJDK 21.0.13.1. Foram utilizadas pseudoinstruções, delayed branching desabilitado e montagem conjunta de `robo.asm` e `mapa.asm`. O Bitmap Display foi exercitado adicionalmente em janela nas etapas GUI-01 a GUI-04. Na GUI-04, a automação usou o Run I/O da IDE original; instalação em máquina nova e conferência manual por uma pessoa permanecem pendentes.
 
 Para reproduzir no Linux, após a preparação descrita no [README](../README.md), execute da raiz do repositório:
 
@@ -75,10 +75,11 @@ As observações foram registradas a partir das execuções e dos logs/dumps pro
 
 | Verificação | Situação |
 | :--- | :--- |
-| Núcleo da simulação por terminal no Linux | 21 cenários aprovados e repetidos nas etapas GUI-01, GUI-02, GUI-03 e GUI-03.5 |
+| Núcleo da simulação por terminal no Linux | 21 cenários aprovados e repetidos até a GUI-04 |
 | Instalação das dependências e download em uma máquina Linux nova | Pendente de execução integral; comandos conferidos com as fontes oficiais |
-| Bitmap Display original em janela no Linux | Aprovado nas etapas GUI-01, GUI-02, GUI-03 e GUI-03.5, com execução automatizada e capturas |
-| Percurso manual completo de montagem e execução pela IDE | Pendente |
+| Bitmap Display original em janela no Linux | Aprovado até a GUI-04, incluindo atualização na IDE enquanto aguarda entrada |
+| Montagem e uso da IDE original por automação | Aprovado na GUI-04 |
+| Percurso manual completo pela IDE, realizado por uma pessoa | Pendente; a automação da IDE não foi classificada como teste manual |
 | Instalação e execução no Windows/PowerShell | Pendente; instruções revisadas, sem execução nessa plataforma |
 | Acompanhamento manual passo a passo | Pendente; as verificações de registradores utilizaram instrumentação automatizada |
 
@@ -271,3 +272,70 @@ Um ensaio desenhou os 26 símbolos em posições separadas, uma string `BAT`, um
 As sete capturas originais estão em [evidencias/gui-03.5](evidencias/gui-03.5/). A inicial inclui as configurações do Bitmap Display; as outras mostram a área gráfica nativa de 512×256. As versões em cinza foram geradas apenas como análise complementar das capturas e ficaram fora do repositório. A avaliação foi feita por inspeção técnica, sem ampliar a imagem para torná-la legível.
 
 A fonte é limitada aos 26 símbolos necessários, números de dois dígitos e posições válidas fornecidas pelo HUD. Não há recorte automático de texto nem suporte a outros mapas ou totais de limpeza maiores.
+
+## GUI-04 — Integração e atualização durante a execução
+
+### Referência, instalação e método
+
+A consulta ao GitHub confirmou `main` em `c826616`. Foram revisados os arquivos Assembly, a fonte, os procedimentos, a documentação e as capturas anteriores. Nenhum defeito no desenho ou nas regras justificou alterar o Assembly. A contagem permanece em 595 linhas de instruções, com os mesmos 13 procedimentos.
+
+O JAR oficial já utilizado foi instalado em `~/Tools/MARS/Mars4_5.jar` e usado na IDE. Java e as demais dependências já estavam disponíveis; não foi executada a instalação de pacotes em uma máquina nova. O ambiente continuou sendo Linux, com OpenJDK 21 e MARS 4.5.
+
+Um auxiliar abriu a IDE original `VenusUI`, abriu `robo.asm`, acionou sua montagem conjunta e o Go e preparou o Bitmap Display original antes da execução. Os comandos foram inseridos individualmente no Run I/O, pelo mecanismo de entrada da IDE, esperando a próxima solicitação antes de continuar. Não foram fornecidos por `System.in` nessa etapa. As janelas permitiram acompanhar console e mapa simultaneamente.
+
+As capturas vieram dos pixels reais do desktop, sem chamar `paint` ou `paintAll` para produzir a imagem. Em seis cenários normais, foram registrados **116 estados**, dos quais **110 com o programa ainda aguardando entrada** e seis depois do encerramento. Os centros das 2.048 unidades gráficas corresponderam à memória em todos eles. A comparação usou os centros porque a captura do desktop reamostra bordas: o primeiro diagnóstico encontrou diferenças nos pixels de borda, mas nenhuma nos centros. Isso foi uma diferença do método de captura, não um erro do framebuffer.
+
+Essa execução é **automação da IDE**, não teste manual por uma pessoa. A validação humana foi solicitada, mas não há resultado registrado nesta revisão. Os dados estão em [resultados-ide.json](evidencias/gui-04/resultados-ide.json).
+
+### Casos V01–V08 na IDE
+
+Cada cenário começa com o estado original. Os avisos foram observados antes de enviar o próximo comando, com o campo de entrada ativo e a simulação ainda em execução.
+
+| Caso | Sequência | Resultado esperado e observado | Situação |
+| :--- | :--- | :--- | :--- |
+| V01 — Inicialização | Go, sem comando prévio | Mapa 6×6, robô na base, `BAT 30/30`, `PRONTO`, `LIM 0/8`, barras correta e vazia; [captura com console aguardando](evidencias/gui-04/inicial.png) | Aprovado na automação da IDE |
+| V02 — Atualização imediata | `D D E Q` | Primeiro movimento: (0,1), 29/30, 0/8; segundo: (0,2), 28/30, 1/8; `PRONTO` antes da entrada seguinte e consulta coerente | Aprovado na automação da IDE |
+| V03 — Bloqueio e persistência | `S D E W`, no cenário `S D E W R D Q` | `D` manteve (1,0), 29/30 e mostrou `TRAVADO`; aviso permaneceu após um segundo de observação e durante `E`; `W` voltou à base, 28/30 e `PRONTO`; [captura durante a espera](evidencias/gui-04/bloqueio-aguardando.png) | Aprovado na automação da IDE |
+| V04 — Recarga e persistência | `D A R E D Q` | `R` restaurou 30/30 e mostrou `RECARGA`; aviso permaneceu durante a espera e consulta; `D` retornou a `PRONTO`, em (0,1), com 29/30; [captura](evidencias/gui-04/recarga-aguardando.png) | Aprovado na automação da IDE |
+| V05 — Energia | `(D A) × 15`, depois `E W R E Q` | 6 verde, 5 e 1 âmbar, zero na base sem derrota; `W` rejeitado por energia sem falso `TRAVADO`; `R` recuperou 30/30 e `RECARGA`; [captura com 5](evidencias/gui-04/bateria-baixa.png) | Aprovado na automação da IDE |
+| V06 — Vitória | Rota V | (0,0), 6/30, 8/8 e `VITORIA`; console apresentou relatório e encerramento automático; imagem permaneceu com o programa terminado; [captura](evidencias/gui-04/vitoria.png) | Aprovado na automação da IDE |
+| V07 — Derrota | `D D`, depois `(A D) × 14` | (0,2), 0/30, 1/8 e `DERROTA`; relatório, encerramento automático e desenho final preservado; [captura](evidencias/gui-04/derrota.png) | Aprovado na automação da IDE |
+| V08 — Saída voluntária | `Q` nos cenários sem fim automático | Relatório e saída voluntária, sem vitória ou derrota indevida; última imagem preservada | Aprovado na automação da IDE |
+
+O intervalo de um segundo foi apenas uma observação do auxiliar para verificar persistência; não foi inserido no programa MIPS. Os seis cenários normais foram inicializados separadamente: bloqueio/recarga, V02, V04, V05, V06 e V07. As saídas voluntárias ocorreram nos quatro primeiros.
+
+### Diferenças investigadas e correções documentais
+
+**Abertura tardia da ferramenta:** iniciar o programa sem Bitmap Display e tentar abri-lo enquanto a syscall 8 aguardava entrada bloqueou a IDE. A primeira tentativa excedeu o limite de 100 segundos do auxiliar. Uma reprodução com registro de threads confirmou a thread gráfica bloqueada em `ConnectButton.disconnect`, chamada durante a construção da ferramenta, e a thread MIPS aguardando a resposta do console. O diagnóstico de threads e as fontes incluídas no JAR confirmam o uso da mesma `Globals.memoryAndRegistersLock` em `Simulator` e `ConnectButton`. A trava da IDE impede a entrada que liberaria a simulação. Não é falha de pilha ou de desenho do CleanMIPS.
+
+**Recuperação antes de abrir a ferramenta:** enquanto o console ainda responde, enviar `Q`, abrir e conectar o Bitmap Display, usar Run > Reset e executar novamente funcionou. O estado inicial foi restaurado e um novo `D` atualizou robô e bateria; [captura após o reinício](evidencias/gui-04/reinicio-conectado.png). Essa sequência foi acrescentada ao README. Se a IDE já estiver bloqueada, essa recuperação por menu não foi validada; a orientação é reabrir o MARS com a preparação anterior ao Go.
+
+**Reset da ferramenta:** o botão Reset do Bitmap Display apagou sua grade visual, mantendo os dados do robô. `E` continuou consultando o estado sem restaurar a imagem; um movimento válido redesenhou mapa e HUD. O README diferencia esse botão de Run > Reset, usado para reiniciar o programa após encerrá-lo.
+
+**Velocidade:** em um teste parcial a 30 instruções/s, 2,5 segundos após enviar `W` o programa ainda processava o comando e não aceitava a próxima entrada. Retornar à velocidade máxima completou o aviso `TRAVADO` e liberou o console. Não foi medido o tempo total de construção do aviso nessa velocidade reduzida. No lote com logs completos de 93 comandos em velocidade máxima, o intervalo entre submissão e próxima entrada ou encerramento variou de 11 a 46 ms, com mediana de 22 ms. São medidas do auxiliar nesse ambiente, não um estudo de desempenho. Não houve evidência que justificasse otimizar o Assembly ou adicionar pausas.
+
+Esses resultados explicam situações em que o aviso parece ausente: ferramenta preparada fora da ordem, imagem apagada pelo Reset da ferramenta, comando ainda em processamento ou aviso substituído pelo movimento seguinte. A atualização com a configuração recomendada foi aprovada. O README ganhou o roteiro manual `S D E W R D Q` e orientações de conexão e velocidade; nenhum recurso gráfico novo foi implementado.
+
+### Regressão, memória e revisão visual
+
+Os **21 cenários funcionais** foram repetidos por terminal e comparados com `c826616`: saída completa do console e os 64 bytes de estado e matriz foram idênticos, com os mesmos resultados finais. Os **26 cenários gráficos da GUI-03.5** também passaram novamente, usando o JAR permanente: 2.048 palavras e 131.072 pixels do componente comparados com os padrões esperados em cada execução. Esse ensaio de imagem é separado das capturas de desktop realizadas durante a espera por entrada.
+
+Os dois ensaios instrumentados de fonte e números foram repetidos e passaram. Confirmaram registradores preservados, `$v0`, `$sp`, retorno, alinhamento de oito bytes, integridade do estado e limites dos retângulos. O HUD isolado preservou a mensagem; os 26 símbolos, números de 0 a 30 e 99 e o canto (63,31) corresponderam aos padrões. A faixa continua em `0x10008000`–`0x10009fff`, com última palavra em `0x10009ffc`. As sentinelas externas permaneceram intactas nos percursos normais da IDE.
+
+A inspeção técnica verificou rótulos, números de um e dois dígitos, borda direita, margens e separação das regiões. O robô permaneceu reconhecível, sem rastros; células limpas e base mantiveram a representação esperada. As cinco mensagens foram inspecionadas em tamanho nativo e em cópias de análise em escala de cinza. Essa inspeção não substitui a avaliação de compreensão por usuários.
+
+### Evidências e situação da entrega
+
+Foram selecionadas sete capturas em [evidencias/gui-04](evidencias/gui-04/), além dos resultados da IDE e da regressão. O dump bruto de threads foi mantido apenas como diagnóstico local. Os resultados dos 21 casos funcionais, 26 gráficos e dois ensaios instrumentados estão em [resultados-regressao.json](evidencias/gui-04/resultados-regressao.json). As imagens com console mostram o Bitmap Display original sobre a área direita da IDE, mantendo o Run I/O visível. A captura de bateria baixa contém apenas a área gráfica 512×256. Não são reconstruções da tela a partir da memória.
+
+| Verificação | Situação final |
+| :--- | :--- |
+| Uso da IDE e atualização antes de novos comandos no Linux | Aprovado por automação com capturas reais |
+| JAR em instalação permanente e montagem conjunta | Executados no Linux |
+| Testes funcionais, gráficos e instrumentados | Aprovados |
+| Conferência manual por uma pessoa | Pendente; nenhum resultado humano foi declarado como executado |
+| Instalação das dependências numa máquina nova | Pendente |
+| Instalação e uso no Windows | Pendente; ambiente Windows indisponível |
+| Compreensão por usuários iniciantes e percepção de cintilação | Pendentes |
+
+A validação técnica do fluxo recomendado foi concluída. A parte manual humana solicitada para a GUI-04 permanece aberta para a entrega acadêmica. O bloqueio de abertura tardia é uma limitação conhecida do MARS, documentada com a sequência que evita sua ocorrência; não foi alterado o simulador externo nem o código MIPS para ocultá-lo.

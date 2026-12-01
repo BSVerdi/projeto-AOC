@@ -165,10 +165,20 @@ A contagem estática foi atualizada em 30/11/2026 na GUI-03.5, desenvolvida a pa
 
 Cada linha de instrução foi contada uma vez, sem contar comentários ao final da linha. Declarações com rótulo e diretiva foram classificadas como diretivas. As contagens anteriores eram 271 no núcleo, 356 na GUI-01, 400 na GUI-02 e 434 na GUI-03; a GUI-03.5 acrescentou 161 linhas de instruções. A contagem não inclui dados, comentários ou preenchimento e não corresponde à quantidade de instruções de máquina após a expansão de pseudoinstruções nem à contagem dinâmica de uma execução.
 
+A GUI-04 conferiu essa contagem sobre `c826616`, sem modificar nenhum arquivo Assembly: permanecem 595 linhas de instruções e 13 procedimentos.
+
+## Integração com a IDE do MARS
+
+A GUI-04 exercitou os comandos pela IDE original, com uma entrada por vez no Run I/O. Capturas dos pixels da janela confirmaram o HUD atualizado enquanto a syscall 8 aguardava a próxima entrada. Não foi necessário alterar as rotinas de desenho, suas chamadas ou as regras do núcleo. A velocidade máxima foi suficiente para atualizar os indicadores entre comandos, sem pausas adicionadas ao programa.
+
+Foi reproduzido um bloqueio ao abrir o Bitmap Display depois de iniciar o programa e deixá-lo aguardando entrada. O registro de threads e o código incluído no JAR mostram a causa: `Simulator` mantém `Globals.memoryAndRegistersLock` durante a syscall; a entrada espera uma resposta de `MessagesPane.Asker`; ao construir seu botão de conexão, a ferramenta tenta obter a mesma trava na thread gráfica. A IDE deixa de processar a entrada necessária para liberar a simulação. Trata-se da integração interna do MARS, sem relação com as convenções dos procedimentos MIPS.
+
+A preparação anterior ao Go evita essa condição. Se a ferramenta ainda não foi aberta, a recuperação verificada foi encerrar com `Q`, abrir e conectar o Bitmap Display e então usar Run > Reset e Go. O Reset da própria ferramenta apenas limpa sua grade visual: não executa novamente o Assembly. As instruções e os resultados estão em [testes.md](testes.md).
+
 ## Decisões e limitações
 
 O mapa fixo e o controle pelo console mantêm o projeto concentrado em memória e fluxo de controle. O Bitmap Display acrescenta uma visualização das mesmas células, sem mudar os controles. A limpeza automática faz parte da movimentação: não existe comando separado para limpar. A recarga depende de uma solicitação do usuário e não ocorre automaticamente ao chegar à base.
 
 A vitória exige limpeza completa e retorno a (0,0). Fora da base, bateria zero causa derrota mesmo que toda a sujeira já tenha sido removida. Na base, zero de bateria com sujeira restante permite recarregar. A consulta não altera essas regras nem os dados.
 
-Não há navegação automática, previsão de energia para retornar, reinício interno, animações, temporizadores ou sons. Os textos gráficos limitam-se ao HUD descrito. O percurso mínimo para limpar o mapa e voltar à base tem 24 movimentos, verificado por busca exaustiva; a rota foi executada no MARS. A GUI-03.5 validou o mapa, as barras, os valores e as mensagens na ferramenta original em janela no Linux, com capturas em tamanho nativo e inspeção complementar em escala de cinza. Windows, o percurso manual completo pela IDE, testes com usuários e medições de cintilação ou desempenho permanecem pendentes, conforme [docs/testes.md](testes.md).
+Não há navegação automática, previsão de energia para retornar, reinício interno, animações, temporizadores ou sons. Os textos gráficos limitam-se ao HUD descrito. O percurso mínimo para limpar o mapa e voltar à base tem 24 movimentos, verificado por busca exaustiva; a rota foi executada no MARS. As etapas GUI-03.5 e GUI-04 verificaram o desenho e sua atualização durante a espera por comandos. A GUI-04 mediu intervalos do auxiliar entre envio e próxima entrada, sem realizar um estudo de desempenho ou cintilação.

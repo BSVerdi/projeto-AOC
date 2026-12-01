@@ -1,0 +1,639 @@
+{
+  "referencia": "c826616",
+  "data": "2026-11-30",
+  "metodo": "testes_automatizados_no_MARS_4.5",
+  "ordem_estado_final_nucleo": [
+    "linha",
+    "coluna",
+    "bateria",
+    "limpas",
+    "sujeirasRestantes"
+  ],
+  "nucleo": [
+    {
+      "id": "T01",
+      "result": "APROVADO",
+      "final": [
+        0,
+        0,
+        6,
+        8,
+        0
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "T02",
+      "result": "APROVADO",
+      "final": [
+        0,
+        2,
+        0,
+        1,
+        7
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "T03",
+      "result": "APROVADO",
+      "final": [
+        0,
+        0,
+        6,
+        8,
+        0
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "T04",
+      "result": "APROVADO",
+      "final": [
+        0,
+        0,
+        30,
+        0,
+        8
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "T05",
+      "result": "APROVADO",
+      "final": [
+        1,
+        0,
+        29,
+        0,
+        8
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "T06",
+      "result": "APROVADO",
+      "final": [
+        0,
+        1,
+        29,
+        0,
+        8
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "T07",
+      "result": "APROVADO",
+      "final": [
+        0,
+        1,
+        29,
+        0,
+        8
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "T08",
+      "result": "APROVADO",
+      "final": [
+        0,
+        1,
+        29,
+        0,
+        8
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "A01",
+      "result": "APROVADO",
+      "final": [
+        0,
+        0,
+        30,
+        0,
+        8
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "A02",
+      "result": "APROVADO",
+      "final": [
+        0,
+        0,
+        30,
+        0,
+        8
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "A03",
+      "result": "APROVADO",
+      "final": [
+        0,
+        2,
+        26,
+        1,
+        7
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "A04",
+      "result": "APROVADO",
+      "final": [
+        0,
+        0,
+        30,
+        0,
+        8
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "A05",
+      "result": "APROVADO",
+      "final": [
+        0,
+        0,
+        30,
+        1,
+        7
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "A06",
+      "result": "APROVADO",
+      "final": [
+        1,
+        0,
+        29,
+        0,
+        8
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "A07",
+      "result": "APROVADO",
+      "final": [
+        0,
+        0,
+        0,
+        8,
+        0
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "A08",
+      "result": "APROVADO",
+      "final": [
+        0,
+        2,
+        0,
+        8,
+        0
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "A09",
+      "result": "APROVADO",
+      "final": [
+        0,
+        0,
+        6,
+        8,
+        0
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "B1",
+      "result": "APROVADO",
+      "final": [
+        0,
+        0,
+        30,
+        0,
+        8
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "B2",
+      "result": "APROVADO",
+      "final": [
+        0,
+        0,
+        30,
+        0,
+        8
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "B3",
+      "result": "APROVADO",
+      "final": [
+        5,
+        0,
+        25,
+        2,
+        6
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    },
+    {
+      "id": "B4",
+      "result": "APROVADO",
+      "final": [
+        0,
+        5,
+        23,
+        2,
+        6
+      ],
+      "console_identico": true,
+      "estado_identico": true
+    }
+  ],
+  "graficos": [
+    {
+      "caso": "U01-inicial",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 0,
+      "battery": 30,
+      "clean": 0,
+      "remaining": 8,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U02-atualizacao",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 2,
+      "battery": 28,
+      "clean": 1,
+      "remaining": 7,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U02-revisita",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 2,
+      "battery": 26,
+      "clean": 1,
+      "remaining": 7,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U03-cinco",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 1,
+      "battery": 5,
+      "clean": 0,
+      "remaining": 8,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U03-dez",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 0,
+      "battery": 10,
+      "clean": 0,
+      "remaining": 8,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U03-nove",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 1,
+      "battery": 9,
+      "clean": 0,
+      "remaining": 8,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U03-seis",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 0,
+      "battery": 6,
+      "clean": 0,
+      "remaining": 8,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U03-um",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 1,
+      "battery": 1,
+      "clean": 0,
+      "remaining": 8,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U03-zero",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 0,
+      "battery": 0,
+      "clean": 0,
+      "remaining": 8,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U04-borda",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 0,
+      "battery": 30,
+      "clean": 0,
+      "remaining": 8,
+      "event": "TRAVADO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U04-limpar",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 0,
+      "battery": 28,
+      "clean": 0,
+      "remaining": 8,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U04-parede",
+      "resultado": "APROVADO",
+      "row": 1,
+      "col": 0,
+      "battery": 29,
+      "clean": 0,
+      "remaining": 8,
+      "event": "TRAVADO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U04-persistir",
+      "resultado": "APROVADO",
+      "row": 1,
+      "col": 0,
+      "battery": 29,
+      "clean": 0,
+      "remaining": 8,
+      "event": "TRAVADO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U05-fora-base",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 1,
+      "battery": 29,
+      "clean": 0,
+      "remaining": 8,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U05-limpar-recarga",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 1,
+      "battery": 29,
+      "clean": 0,
+      "remaining": 8,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U05-persistir-bloqueio",
+      "resultado": "APROVADO",
+      "row": 1,
+      "col": 0,
+      "battery": 29,
+      "clean": 0,
+      "remaining": 8,
+      "event": "TRAVADO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U05-recarga",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 0,
+      "battery": 30,
+      "clean": 0,
+      "remaining": 8,
+      "event": "RECARGA",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U05-recarga-limpa",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 0,
+      "battery": 30,
+      "clean": 1,
+      "remaining": 7,
+      "event": "RECARGA",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U05-zero-recarga",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 0,
+      "battery": 30,
+      "clean": 0,
+      "remaining": 8,
+      "event": "RECARGA",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U06-vitoria",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 0,
+      "battery": 6,
+      "clean": 8,
+      "remaining": 0,
+      "event": "VITORIA",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U06-vitoria-zero",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 0,
+      "battery": 0,
+      "clean": 8,
+      "remaining": 0,
+      "event": "VITORIA",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U07-derrota",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 2,
+      "battery": 0,
+      "clean": 1,
+      "remaining": 7,
+      "event": "DERROTA",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U07-derrota-limpa",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 2,
+      "battery": 0,
+      "clean": 8,
+      "remaining": 0,
+      "event": "DERROTA",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U10-celula-limpa",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 1,
+      "battery": 27,
+      "clean": 1,
+      "remaining": 7,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U10-movimento",
+      "resultado": "APROVADO",
+      "row": 1,
+      "col": 2,
+      "battery": 27,
+      "clean": 1,
+      "remaining": 7,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    },
+    {
+      "caso": "U10-sem-energia",
+      "resultado": "APROVADO",
+      "row": 0,
+      "col": 0,
+      "battery": 0,
+      "clean": 0,
+      "remaining": 8,
+      "event": "PRONTO",
+      "units_checked": 2048,
+      "pixels_checked": 131072,
+      "bounds_ok": true
+    }
+  ],
+  "instrumentados": [
+    {
+      "caso": "fonte",
+      "resultado": "APROVADO",
+      "palavras": 2048
+    },
+    {
+      "caso": "numeros",
+      "resultado": "APROVADO",
+      "palavras": 2048
+    }
+  ]
+}
