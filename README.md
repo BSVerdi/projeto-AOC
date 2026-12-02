@@ -35,27 +35,27 @@ B.*.#.
 *...*.
 ```
 
-| Símbolo | Significado |
-| :---: | :--- |
-| `.` | Célula livre |
-| `#` | Parede ou obstáculo |
-| `*` | Célula com sujeira |
-| `B` | Base de recarga |
-| `R` | Posição visual do robô |
+| Símbolo | Significado            |
+| :-----: | :--------------------- |
+|   `.`   | Célula livre           |
+|   `#`   | Parede ou obstáculo    |
+|   `*`   | Célula com sujeira     |
+|   `B`   | Base de recarga        |
+|   `R`   | Posição visual do robô |
 
 São 36 células: 22 livres, 5 paredes, 8 sujeiras e 1 base. Linha e coluna começam em zero. O robô inicia em (0,0); suas coordenadas são armazenadas separadamente. Por isso, a primeira linha aparece como `R.*.#.` no console, mas a matriz mantém `B` nessa posição.
 
 Digite um comando e pressione **Enter**:
 
-| Comando | Operação |
-| :---: | :--- |
-| `W` | Mover para cima |
-| `A` | Mover para a esquerda |
-| `S` | Mover para baixo |
-| `D` | Mover para a direita |
-| `E` | Consultar posição, bateria, limpeza e progresso |
-| `R` | Recarregar na base |
-| `Q` | Encerrar voluntariamente |
+| Comando | Operação                                        |
+| :-----: | :---------------------------------------------- |
+|   `W`   | Mover para cima                                 |
+|   `A`   | Mover para a esquerda                           |
+|   `S`   | Mover para baixo                                |
+|   `D`   | Mover para a direita                            |
+|   `E`   | Consultar posição, bateria, limpeza e progresso |
+|   `R`   | Recarregar na base                              |
+|   `Q`   | Encerrar voluntariamente                        |
 
 Após `D`, `D`, `E`, a consulta mostra:
 
@@ -152,12 +152,12 @@ Na linha de comando, `p` monta os arquivos do diretório e `sm` inicia em `main`
 
 Depois de montar o programa, abra **Tools > Bitmap Display**. Utilize exatamente estes valores:
 
-| Configuração | Valor |
-| :--- | :--- |
-| Unit Width in Pixels | 8 |
-| Unit Height in Pixels | 8 |
-| Display Width in Pixels | 512 |
-| Display Height in Pixels | 256 |
+| Configuração             | Valor              |
+| :----------------------- | :----------------- |
+| Unit Width in Pixels     | 8                  |
+| Unit Height in Pixels    | 8                  |
+| Display Width in Pixels  | 512                |
+| Display Height in Pixels | 256                |
 | Base address for display | `0x10008000 ($gp)` |
 
 Clique em **Connect to MIPS**; o botão passa a indicar **Disconnect from MIPS**. Só então execute em **Run > Go** e digite os comandos no **Run I/O**. Posicione o Bitmap Display de modo que o console também fique visível. A ferramenta acompanha escritas na memória, por isso precisa estar preparada antes da execução.
@@ -168,23 +168,23 @@ O botão **Reset** dentro do Bitmap Display limpa sua imagem; ele não reinicia 
 
 O nome **at max (no interaction)** refere-se à atualização por instrução das tabelas internas do MARS; o console e o Bitmap Display continuam funcionando. Velocidades reduzidas percorrem lentamente os laços de desenho e podem fazer um aviso parecer ausente enquanto ele ainda está sendo construído. Para a apresentação, use a velocidade máxima e comandos individuais.
 
-| Elemento | Cor RGB |
-| :--- | :--- |
-| Célula livre | Cinza claro — `#F0F0F0` |
-| Parede | Cinza escuro — `#404040` |
-| Sujeira | Laranja — `#FFA500` |
-| Base | Verde — `#50C850` |
-| Robô | Vermelho — `#DC3232` |
-| Fundo e separação entre células | Preto — `#000000` |
-| Bateria acima de 5, barra superior | Verde — `#50C850` |
-| Bateria entre 1 e 5, barra superior | Âmbar — `#FFC107` |
-| Progresso da limpeza, barra inferior | Azul — `#0096DC` |
-| Parte não preenchida das barras e divisória | Cinza escuro — `#404040` |
-| `PRONTO`, sem aviso ativo | Fundo preto; texto branco |
-| `TRAVADO`, parede ou borda | Fundo laranja — `#FFA500`; texto preto |
-| `RECARGA`, energia restaurada | Fundo verde-água — `#00C8B4`; texto preto |
-| `VITORIA`, limpeza completa e retorno à base | Fundo verde — `#50C850`; texto preto |
-| `DERROTA`, energia esgotada fora da base | Fundo vermelho — `#DC3232`; texto branco |
+| Elemento                                     | Cor RGB                                   |
+| :------------------------------------------- | :---------------------------------------- |
+| Célula livre                                 | Cinza claro — `#F0F0F0`                   |
+| Parede                                       | Cinza escuro — `#404040`                  |
+| Sujeira                                      | Laranja — `#FFA500`                       |
+| Base                                         | Verde — `#50C850`                         |
+| Robô                                         | Vermelho — `#DC3232`                      |
+| Fundo e separação entre células              | Preto — `#000000`                         |
+| Bateria acima de 5, barra superior           | Verde — `#50C850`                         |
+| Bateria entre 1 e 5, barra superior          | Âmbar — `#FFC107`                         |
+| Progresso da limpeza, barra inferior         | Azul — `#0096DC`                          |
+| Parte não preenchida das barras e divisória  | Cinza escuro — `#404040`                  |
+| `PRONTO`, sem aviso ativo                    | Fundo preto; texto branco                 |
+| `TRAVADO`, parede ou borda                   | Fundo laranja — `#FFA500`; texto preto    |
+| `RECARGA`, energia restaurada                | Fundo verde-água — `#00C8B4`; texto preto |
+| `VITORIA`, limpeza completa e retorno à base | Fundo verde — `#50C850`; texto preto      |
+| `DERROTA`, energia esgotada fora da base     | Fundo vermelho — `#DC3232`; texto branco  |
 
 ![Mapa e HUD com rótulos, números e estado na ferramenta Bitmap Display do MARS](docs/evidencias/gui-03.5/inicial.png)
 
@@ -202,15 +202,15 @@ A visualização depende das dimensões e do endereço acima. A fonte é pequena
 
 Comece em uma execução nova, mantendo console e mapa visíveis. Digite cada comando separadamente, seguido de Enter, e observe o resultado antes de continuar:
 
-| Comando | Resultado esperado |
-| :---: | :--- |
-| `S` | Robô em (1,0), bateria 29/30 e `PRONTO` |
-| `D` | Parede bloqueia o movimento; permanece em (1,0), com 29/30 e `TRAVADO` |
-| `E` | Consulta confirma os valores; `TRAVADO` permanece |
-| `W` | Retorno à base, bateria 28/30 e `PRONTO` |
-| `R` | Bateria 30/30 e `RECARGA`, visível durante a espera pelo próximo comando |
-| `D` | Robô em (0,1), bateria 29/30 e retorno a `PRONTO` |
-| `Q` | Saída voluntária com relatório final, mantendo o último desenho |
+| Comando | Resultado esperado                                                       |
+| :-----: | :----------------------------------------------------------------------- |
+|   `S`   | Robô em (1,0), bateria 29/30 e `PRONTO`                                  |
+|   `D`   | Parede bloqueia o movimento; permanece em (1,0), com 29/30 e `TRAVADO`   |
+|   `E`   | Consulta confirma os valores; `TRAVADO` permanece                        |
+|   `W`   | Retorno à base, bateria 28/30 e `PRONTO`                                 |
+|   `R`   | Bateria 30/30 e `RECARGA`, visível durante a espera pelo próximo comando |
+|   `D`   | Robô em (0,1), bateria 29/30 e retorno a `PRONTO`                        |
+|   `Q`   | Saída voluntária com relatório final, mantendo o último desenho          |
 
 As rotas de vitória, derrota e os limites de energia estão em [docs/testes.md](docs/testes.md). Use uma nova execução para cada cenário. Enviar movimentos em sequência sem observar a espera pode substituir um aviso antes de sua leitura.
 
@@ -244,3 +244,7 @@ projeto-AOC/
 ```
 
 `robo.asm` contém o fluxo principal, os comandos e os procedimentos. `mapa.asm` define o ambiente e o estado da simulação. A [ficha técnica](docs/ficha-tecnica.md) explica estruturas, registradores e procedimentos; os [testes](docs/testes.md) apresentam entradas e resultados; o [registro de uso de IA](docs/uso-ia.md) descreve o apoio recebido e sua verificação.
+
+## Vídeo de demonstração
+
+[Demonstraçao CleanMIPS](https://youtu.be/s2K3U4t1O3A)
