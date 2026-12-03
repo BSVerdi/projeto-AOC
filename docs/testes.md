@@ -225,13 +225,3 @@ Q
 O primeiro `D` deve mostrar `TRAVADO`, mantendo (1,0) e 29/30; `E` preserva o aviso. `W` retorna à base com 28/30 e `R` restaura 30/30, mostrando `RECARGA`. Os dois últimos movimentos chegam a (0,2), com 28/30, limpeza 1/8 e sete sujeiras restantes. A consulta confirma os valores e `Q` apresenta o relatório final.
 
 Em execuções separadas, recomenda-se demonstrar também vitória (T01), derrota (T02), zero na base e recarga (T04), entrada inválida (T07) e reinício: após `Q`, usar Run > Reset e Go para restaurar o estado inicial.
-
-## Situação final
-
-| Verificação | Situação |
-| :--- | :--- |
-| Testes funcionais, gráficos e instrumentados no Linux | Aprovados; resultados registrados nas tabelas e nos JSON |
-| Instalação permanente do JAR, montagem conjunta e atualização na IDE | Verificadas na GUI-04 |
-| Uso direto do simulador pela dupla | Realizado durante o desenvolvimento e os testes |
-| Instalação das dependências numa máquina nova | Pendente; instruções conferidas, sem execução integral |
-| Instalação e execução no Windows | Pendente; nenhum resultado específico dessa plataforma foi informado |

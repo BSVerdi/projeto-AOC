@@ -198,29 +198,11 @@ A caixa entre as barras começa em `PRONTO`. Bloqueio por parede ou borda mostra
 
 A visualização depende das dimensões e do endereço acima. A fonte é pequena e limitada às letras, dígitos e separador usados pelo painel, sem acentos ou minúsculas. Não há animações, temporizadores, sons ou controles gráficos. Use `E` para consultar também coordenadas, sujeiras restantes e percentual de limpeza. O programa continua funcionando pelo console quando a ferramenta está fechada.
 
-### Roteiro para a demonstração
-
-Comece em uma execução nova, mantendo console e mapa visíveis. Digite cada comando separadamente, seguido de Enter, e observe o resultado antes de continuar:
-
-| Comando | Resultado esperado                                                                 |
-| :---:   | :---                                                                               |
-| `S`     | Robô em (1,0), bateria 29/30 e `PRONTO`                                            |
-| `D`     | Parede bloqueia o movimento; permanece em (1,0), com 29/30 e `TRAVADO`             |
-| `E`     | Consulta confirma os valores; `TRAVADO` permanece                                  |
-| `W`     | Retorno à base, bateria 28/30 e `PRONTO`                                           |
-| `R`     | Bateria 30/30 e `RECARGA`, visível durante a espera pelo próximo comando           |
-| `D`     | Robô em (0,1), bateria 29/30 e retorno a `PRONTO`                                  |
-| `D`     | Robô em (0,2), bateria 28/30 e limpeza 1/8                                         |
-| `E`     | Consulta confirma (0,2), bateria 28/30, uma célula limpa e sete sujeiras restantes |
-| `Q`     | Saída voluntária com relatório final, mantendo o último desenho                    |
-
-As rotas de vitória, derrota e os limites de energia estão em [docs/testes.md](docs/testes.md). Use uma nova execução para cada cenário. Enviar movimentos em sequência sem observar a espera pode substituir um aviso antes de sua leitura.
-
 ## Validação e limitações
 
 Ao longo do desenvolvimento, utilizamos o MARS 4.5 para acompanhar o funcionamento do simulador pelo console e pelo Bitmap Display. Também foram realizados testes automatizados de integração e regressão, com 21 cenários funcionais, 26 gráficos e verificações de memória, registradores e pilha. As sequências, os resultados e as evidências estão em [docs/testes.md](docs/testes.md).
 
-A execução documentada ocorreu em Linux. As instruções para Windows estão disponíveis, mas ainda não foram verificadas nessa plataforma. Para utilizar a interface gráfica, conecte o Bitmap Display antes de iniciar o programa, evitando o bloqueio observado no MARS.
+A execução documentada ocorreu em Linux. As instruções para Windows estão disponíveis, mas não foram verificadas nessa plataforma. Para utilizar a interface gráfica, conecte o Bitmap Display antes de iniciar o programa, evitando o bloqueio observado no MARS.
 
 O mapa é fixo, o controle é manual e não há previsão de energia para retorno ou reinício interno da missão.
 
