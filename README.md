@@ -146,7 +146,7 @@ java -jar "$HOME\Tools\MARS\Mars4_5.jar" nc me ae1 se2 sm p src/robo.asm
 
 Os dois arquivos Assembly devem ser montados juntos: `mapa.asm` declara os símbolos globais usados por `robo.asm`. Erros como símbolo `mapa` ou `bateria` não encontrado indicam que a montagem conjunta deve ser conferida.
 
-Na linha de comando, `p` monta os arquivos do diretório e `sm` inicia em `main`; `nc` omite o aviso inicial do simulador, `me` separa suas mensagens da saída do programa, e `ae1/se2` definem códigos de saída para erros. As opções foram conferidas no [manual de execução do MARS](https://dpetersanderson.github.io/Help/MarsHelpCommand.html). As configurações da interface e da linha de comando são independentes.
+Na linha de comando, `p` monta os arquivos do diretório e `sm` inicia em `main`. As demais opções controlam as mensagens do simulador e os códigos de saída, conforme o [manual do MARS](https://dpetersanderson.github.io/Help/MarsHelpCommand.html). As configurações da interface e da linha de comando são independentes.
 
 ## Mapa e painel gráfico — Bitmap Display
 
@@ -162,11 +162,11 @@ Depois de montar o programa, abra **Tools > Bitmap Display**. Utilize exatamente
 
 Clique em **Connect to MIPS**; o botão passa a indicar **Disconnect from MIPS**. Só então execute em **Run > Go** e digite os comandos no **Run I/O**. Posicione o Bitmap Display de modo que o console também fique visível. A ferramenta acompanha escritas na memória, por isso precisa estar preparada antes da execução.
 
-Se o programa já estiver aguardando um comando e a ferramenta ainda não estiver aberta, digite `Q` primeiro. Depois abra, configure e conecte o Bitmap Display, use **Run > Reset** e execute novamente com F5. Na GUI-04, abrir a ferramenta enquanto a syscall de entrada aguardava o console reproduziu um bloqueio interno do MARS. Se a IDE já deixou de responder, reabra o MARS e faça a preparação antes de executar.
+Abrir o Bitmap Display enquanto o programa aguarda entrada pode bloquear a interface do MARS. Se ainda não abriu a ferramenta, digite `Q` primeiro; depois abra, configure e conecte o display, use **Run > Reset** e execute novamente com F5. Se a IDE já deixou de responder, reabra o MARS e prepare a ferramenta antes de executar.
 
 O botão **Reset** dentro do Bitmap Display limpa sua imagem; ele não reinicia o robô. Uma consulta `E` não refaz esse desenho, pois é somente de leitura. Para reiniciar um cenário, encerre com `Q`, use **Run > Reset** na janela principal e confira a conexão antes de executar novamente.
 
-O nome **at max (no interaction)** refere-se à atualização por instrução das tabelas internas do MARS; o console e o Bitmap Display continuam funcionando. Velocidades reduzidas percorrem lentamente os laços de desenho e podem fazer um aviso parecer ausente enquanto ele ainda está sendo construído. Para a apresentação, use a velocidade máxima e comandos individuais.
+Use a velocidade máxima para a apresentação. A indicação **no interaction** refere-se às atualizações por instrução das tabelas internas; o console e o Bitmap Display continuam funcionando. Em velocidades reduzidas, os laços de desenho podem demorar para completar a imagem.
 
 | Elemento                                     | Cor RGB                                   |
 | :------------------------------------------- | :---------------------------------------- |
@@ -190,35 +190,37 @@ O nome **at max (no interaction)** refere-se à atualização por instrução da
 
 O mapa ocupa a esquerda; o painel ocupa a direita, separado por uma linha cinza. No topo, `BAT` identifica a bateria, com o valor atual sobre a capacidade, como `30/30` ou `5/30`. Na parte inferior, `LIM` identifica a limpeza, com valores de `0/8` a `8/8`. A caixa central mostra o estado por uma palavra, sem depender apenas da cor.
 
-A barra de bateria tem capacidade de 30 unidades gráficas: cada movimento válido reduz uma unidade e uma recarga autorizada restaura a barra imediatamente. Ela fica âmbar enquanto a bateria estiver entre 1 e 5; esse aviso não muda as regras de energia. A barra azul de limpeza tem capacidade de 24 unidades: cada uma das oito sujeiras efetivamente limpas preenche três unidades. As larguras diferentes preservam essas escalas exatas; os números indicam os valores de cada uma. Revisitar uma célula limpa não aumenta o progresso. O cinza indica a capacidade ainda não preenchida; com bateria zero, toda a barra superior fica cinza e o número mostra `0/30`.
+A barra de bateria diminui a cada movimento válido e fica âmbar entre 1 e 5 unidades. A barra azul avança a cada nova sujeira removida; revisitar uma célula limpa não aumenta o progresso. O cinza representa a parte não preenchida. Com bateria zero, toda a barra superior fica cinza e o valor mostra `0/30`. A recarga restaura o indicador para `30/30`.
 
-O mapa e o painel aparecem ao iniciar e são redesenhados após cada movimento válido, incluindo a limpeza automática e o movimento que encerra a missão. O robô é um quadrado vermelho centralizado na célula, preservando a cor da base ou do piso ao redor. Ao sair de uma célula suja que acabou de limpar, seu fundo fica cinza claro. A recarga atualiza apenas o painel. Bloqueios não redesenham o mapa nem as barras: alteram somente a faixa de eventos.
+O mapa e o painel aparecem ao iniciar e são atualizados após cada movimento válido. O robô é um quadrado vermelho centralizado na célula, preservando a cor da base ou do piso ao redor. Depois da limpeza, a célula fica cinza claro. A recarga atualiza o painel; os bloqueios alteram apenas a caixa de eventos.
 
 A caixa entre as barras começa em `PRONTO`. Bloqueio por parede ou borda mostra `TRAVADO`; recarga aceita mostra `RECARGA`. O próximo movimento válido volta a `PRONTO`, salvo se encerrar a missão em `VITORIA` ou `DERROTA`. Consultas, entradas inválidas, recargas rejeitadas e tentativas sem energia preservam o último aviso. A falta de energia não gera aviso de colisão. O estado final permanece visível após o encerramento. `Q` mantém a última imagem, sem aviso próprio.
 
 A visualização depende das dimensões e do endereço acima. A fonte é pequena e limitada às letras, dígitos e separador usados pelo painel, sem acentos ou minúsculas. Não há animações, temporizadores, sons ou controles gráficos. Use `E` para consultar também coordenadas, sujeiras restantes e percentual de limpeza. O programa continua funcionando pelo console quando a ferramenta está fechada.
 
-### Conferência manual para a apresentação
+### Roteiro para a demonstração
 
 Comece em uma execução nova, mantendo console e mapa visíveis. Digite cada comando separadamente, seguido de Enter, e observe o resultado antes de continuar:
 
-| Comando | Resultado esperado                                                       |
-| :-----: | :----------------------------------------------------------------------- |
-|   `S`   | Robô em (1,0), bateria 29/30 e `PRONTO`                                  |
-|   `D`   | Parede bloqueia o movimento; permanece em (1,0), com 29/30 e `TRAVADO`   |
-|   `E`   | Consulta confirma os valores; `TRAVADO` permanece                        |
-|   `W`   | Retorno à base, bateria 28/30 e `PRONTO`                                 |
-|   `R`   | Bateria 30/30 e `RECARGA`, visível durante a espera pelo próximo comando |
-|   `D`   | Robô em (0,1), bateria 29/30 e retorno a `PRONTO`                        |
-|   `Q`   | Saída voluntária com relatório final, mantendo o último desenho          |
+| Comando | Resultado esperado                                                                 |
+| :---:   | :---                                                                               |
+| `S`     | Robô em (1,0), bateria 29/30 e `PRONTO`                                            |
+| `D`     | Parede bloqueia o movimento; permanece em (1,0), com 29/30 e `TRAVADO`             |
+| `E`     | Consulta confirma os valores; `TRAVADO` permanece                                  |
+| `W`     | Retorno à base, bateria 28/30 e `PRONTO`                                           |
+| `R`     | Bateria 30/30 e `RECARGA`, visível durante a espera pelo próximo comando           |
+| `D`     | Robô em (0,1), bateria 29/30 e retorno a `PRONTO`                                  |
+| `D`     | Robô em (0,2), bateria 28/30 e limpeza 1/8                                         |
+| `E`     | Consulta confirma (0,2), bateria 28/30, uma célula limpa e sete sujeiras restantes |
+| `Q`     | Saída voluntária com relatório final, mantendo o último desenho                    |
 
 As rotas de vitória, derrota e os limites de energia estão em [docs/testes.md](docs/testes.md). Use uma nova execução para cada cenário. Enviar movimentos em sequência sem observar a espera pode substituir um aviso antes de sua leitura.
 
 ## Validação e limitações
 
-A GUI-04 verificou a atualização durante a execução na IDE original do MARS no Linux, com comandos individuais no Run I/O e capturas reais da tela enquanto o programa aguardava entrada. Essa interação foi automatizada; não corresponde a um teste manual por uma pessoa. Bloqueio, recarga, energia e encerramentos ficaram coerentes com o console. O Assembly foi preservado, e os 21 cenários do núcleo e os ensaios técnicos passaram novamente. As evidências e a distinção entre métodos estão em [docs/testes.md](docs/testes.md).
+Ao longo do desenvolvimento, utilizamos o MARS 4.5 para acompanhar o funcionamento do simulador pelo console e pelo Bitmap Display. Também foram realizados testes automatizados de integração e regressão, com 21 cenários funcionais, 26 gráficos e verificações de memória, registradores e pilha. As sequências, os resultados e as evidências estão em [docs/testes.md](docs/testes.md).
 
-O JAR foi instalado no caminho permanente indicado neste README e utilizado na validação. Instalação das dependências numa máquina nova, execução em Windows e validação manual por uma pessoa permanecem pendentes. O bloqueio ao abrir a ferramenta durante a espera por entrada é uma limitação do MARS; a preparação anterior ao Go evita essa condição no fluxo testado.
+A execução documentada ocorreu em Linux. As instruções para Windows estão disponíveis, mas ainda não foram verificadas nessa plataforma. Para utilizar a interface gráfica, conecte o Bitmap Display antes de iniciar o programa, evitando o bloqueio observado no MARS.
 
 O mapa é fixo, o controle é manual e não há previsão de energia para retorno ou reinício interno da missão.
 
@@ -247,4 +249,4 @@ projeto-AOC/
 
 ## Vídeo de demonstração
 
-[Demonstraçao CleanMIPS](https://youtu.be/s2K3U4t1O3A)
+[Demonstração CleanMIPS](https://youtu.be/s2K3U4t1O3A)

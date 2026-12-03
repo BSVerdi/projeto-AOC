@@ -62,7 +62,7 @@ O total de sujeiras usado na consulta é `limpas + sujeirasRestantes`. O percent
 
 ## Renderização e memória do Bitmap Display
 
-Os procedimentos gráficos foram introduzidos no commit `4b34097`. A GUI-02 ampliou a largura para acomodar o painel. A ferramenta deve ser configurada com unidades de 8×8 pixels, área de 512×256 pixels e base em `0x10008000 ($gp)`, resultando em 64×32 unidades. Cada unidade corresponde a uma palavra de quatro bytes, com cor no formato `0x00RRGGBB`.
+A ferramenta deve ser configurada com unidades de 8×8 pixels, área de 512×256 pixels e base em `0x10008000 ($gp)`, resultando em 64×32 unidades. Cada unidade corresponde a uma palavra de quatro bytes, com cor no formato `0x00RRGGBB`.
 
 Em `preencher_ret`, o endereço de uma unidade é:
 
@@ -91,9 +91,9 @@ O HUD usa somente `preencher_ret`, sem outro mecanismo de escrita gráfica:
 
 A largura do progresso usa divisão inteira por `div/mflo`; com oito sujeiras, cada limpeza acrescenta exatamente três unidades. Se o total for zero, considera a barra completa sem dividir por zero, como na consulta textual. Cada fundo é refeito antes de preencher seu valor, permitindo representar reduções de energia e bateria zero sem deixar resíduos. Largura zero não escreve unidades em `preencher_ret`.
 
-Na GUI-03, `desenhar_hud` seleciona âmbar quando `1 <= bateria <= 5`; acima disso mantém verde. Com zero, a largura continua zero, deixando apenas o fundo cinza. A comparação altera somente a cor, sem gravar na bateria ou interferir nos retornos do núcleo.
+`desenhar_hud` seleciona âmbar quando `1 <= bateria <= 5`; acima disso mantém verde. Com zero, a largura continua zero, deixando apenas o fundo cinza. A comparação altera somente a cor, sem gravar na bateria ou interferir nos retornos do núcleo.
 
-Na GUI-03.5, o cabeçalho superior mostra `BAT` em x=33 e a bateria antes de `/30`, terminando em x=63. As cinco posições de `30/30` ocupam 19 unidades, de x=45 a x=63; há uma unidade vazia entre `BAT` e esse valor. O cabeçalho inferior mostra `LIM` e `limpas/(limpas + sujeirasRestantes)`. Os campos são limpos antes de desenhar, removendo a dezena anterior na passagem de 10 para 9. Não existem contadores paralelos ou valores numéricos fixados como strings, exceto a capacidade `/30` já definida pelo projeto.
+O cabeçalho superior mostra `BAT` em x=33 e a bateria antes de `/30`, terminando em x=63. As cinco posições de `30/30` ocupam 19 unidades, de x=45 a x=63; há uma unidade vazia entre `BAT` e esse valor. O cabeçalho inferior mostra `LIM` e `limpas/(limpas + sujeirasRestantes)`. Os campos são limpos antes de desenhar, removendo a dezena anterior na passagem de 10 para 9. Os números são obtidos das variáveis da simulação; apenas a capacidade `/30` é uma string fixa.
 
 `desenhar_feedback` ocupa o retângulo de origem (33,13), com largura 30 e altura 7. `PRONTO` tem seis caracteres e começa em x=36; as outras mensagens têm sete e começam em x=34. Todos usam y=14, deixando margens dentro da caixa. Usa texto branco sobre preto para `PRONTO`, preto sobre laranja `0x00FFA500` para `TRAVADO`, preto sobre verde-água `0x0000C8B4` para `RECARGA`, preto sobre verde `0x0050C850` para `VITORIA` e branco sobre vermelho `0x00DC3232` para `DERROTA`.
 
@@ -152,7 +152,7 @@ Os serviços utilizados são as syscalls 1 (inteiro), 4 (string), 8 (leitura de 
 
 ## Dimensão do código
 
-A contagem estática foi atualizada em 30/11/2026 na GUI-03.5, desenvolvida a partir de `f97ddd4`:
+A tabela a seguir apresenta a quantidade de linhas do programa, distinguindo instruções das diretivas, dos comentários e dos rótulos:
 
 | Categoria de linha | `robo.asm` | `mapa.asm` | Total |
 | :--- | ---: | ---: | ---: |
@@ -163,17 +163,7 @@ A contagem estática foi atualizada em 30/11/2026 na GUI-03.5, desenvolvida a pa
 | Rótulos sem instrução ou diretiva | 79 | 1 | 80 |
 | Total físico | 877 | 29 | 906 |
 
-Cada linha de instrução foi contada uma vez, sem contar comentários ao final da linha. Declarações com rótulo e diretiva foram classificadas como diretivas. As contagens anteriores eram 271 no núcleo, 356 na GUI-01, 400 na GUI-02 e 434 na GUI-03; a GUI-03.5 acrescentou 161 linhas de instruções. A contagem não inclui dados, comentários ou preenchimento e não corresponde à quantidade de instruções de máquina após a expansão de pseudoinstruções nem à contagem dinâmica de uma execução.
-
-A GUI-04 conferiu essa contagem sobre `c826616`, sem modificar nenhum arquivo Assembly: permanecem 595 linhas de instruções e 13 procedimentos.
-
-## Integração com a IDE do MARS
-
-A GUI-04 exercitou os comandos pela IDE original, com uma entrada por vez no Run I/O. Capturas dos pixels da janela confirmaram o HUD atualizado enquanto a syscall 8 aguardava a próxima entrada. Não foi necessário alterar as rotinas de desenho, suas chamadas ou as regras do núcleo. A velocidade máxima foi suficiente para atualizar os indicadores entre comandos, sem pausas adicionadas ao programa.
-
-Foi reproduzido um bloqueio ao abrir o Bitmap Display depois de iniciar o programa e deixá-lo aguardando entrada. O registro de threads e o código incluído no JAR mostram a causa: `Simulator` mantém `Globals.memoryAndRegistersLock` durante a syscall; a entrada espera uma resposta de `MessagesPane.Asker`; ao construir seu botão de conexão, a ferramenta tenta obter a mesma trava na thread gráfica. A IDE deixa de processar a entrada necessária para liberar a simulação. Trata-se da integração interna do MARS, sem relação com as convenções dos procedimentos MIPS.
-
-A preparação anterior ao Go evita essa condição. Se a ferramenta ainda não foi aberta, a recuperação verificada foi encerrar com `Q`, abrir e conectar o Bitmap Display e então usar Run > Reset e Go. O Reset da própria ferramenta apenas limpa sua grade visual: não executa novamente o Assembly. As instruções e os resultados estão em [testes.md](testes.md).
+O programa reúne 595 linhas de instruções Assembly e 13 procedimentos, além do fluxo principal. A contagem considera cada instrução uma vez e não inclui comentários ou diretivas nessa categoria. Como o MARS pode expandir pseudoinstruções, esses números não representam a quantidade final de instruções de máquina nem o total executado durante uma simulação.
 
 ## Decisões e limitações
 
@@ -181,4 +171,6 @@ O mapa fixo e o controle pelo console mantêm o projeto concentrado em memória 
 
 A vitória exige limpeza completa e retorno a (0,0). Fora da base, bateria zero causa derrota mesmo que toda a sujeira já tenha sido removida. Na base, zero de bateria com sujeira restante permite recarregar. A consulta não altera essas regras nem os dados.
 
-Não há navegação automática, previsão de energia para retornar, reinício interno, animações, temporizadores ou sons. Os textos gráficos limitam-se ao HUD descrito. O percurso mínimo para limpar o mapa e voltar à base tem 24 movimentos, verificado por busca exaustiva; a rota foi executada no MARS. As etapas GUI-03.5 e GUI-04 verificaram o desenho e sua atualização durante a espera por comandos. A GUI-04 mediu intervalos do auxiliar entre envio e próxima entrada, sem realizar um estudo de desempenho ou cintilação.
+Não há navegação automática, previsão de energia para retornar, reinício interno, animações, temporizadores ou sons. Os textos gráficos limitam-se ao HUD descrito. O percurso mínimo para limpar o mapa e voltar à base tem 24 movimentos, verificado por busca exaustiva; a rota foi executada no MARS.
+
+Para utilizar o Bitmap Display, é necessário abri-lo e conectá-lo antes da execução. O [README](../README.md) apresenta essa configuração e os cuidados com o reinício; os resultados de validação estão em [testes.md](testes.md).
