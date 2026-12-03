@@ -2,9 +2,9 @@
 
 ## Ambiente e método
 
-Os testes registrados foram executados em 30/11/2026 no MARS 4.5, em Ubuntu 24.04 com OpenJDK 21.0.13.1. O programa foi montado com os dois arquivos Assembly, pseudoinstruções habilitadas e delayed branching desabilitado. Além das verificações descritas neste documento, a dupla utilizou o simulador diretamente durante o desenvolvimento e os testes.
+Os testes foram realizados ao longo do desenvolvimento no MARS 4.5, em Ubuntu 24.04 com OpenJDK 21.0.13.1. Foram avaliados o funcionamento do robô, a integração com o Bitmap Display e a preservação dos dados. O programa foi montado com os dois arquivos Assembly, pseudoinstruções habilitadas e delayed branching desabilitado.
 
-Os cenários funcionais e gráficos foram executados de forma automatizada no MARS, comparando a saída do console e os dados da simulação com os resultados esperados. No Bitmap Display, também foram conferidos o mapa, as cores, os textos e as capturas da execução. A configuração inicial era de 256×256 pixels; a partir da GUI-02, passou a 512×256, com unidades de 8×8 pixels e base em `0x10008000`. As verificações específicas de memória, registradores e pilha aparecem nas seções correspondentes.
+Além da utilização direta pela dupla, os cenários funcionais e gráficos foram executados de forma automatizada no MARS, comparando a saída do console e os dados da simulação com os resultados esperados. No Bitmap Display, também foram conferidos o mapa, as cores, os textos e as capturas da execução. A configuração inicial era de 256×256 pixels; a partir da GUI-02, passou a 512×256, com unidades de 8×8 pixels e base em `0x10008000`. As verificações específicas de memória, registradores e pilha aparecem nas seções correspondentes.
 
 Cada cenário começa em uma execução nova, com posição (0,0), bateria 30, limpas 0, oito sujeiras restantes e o mapa original. Envie um comando por linha. A notação `(D A) × 15` significa repetir o par quinze vezes e não deve ser digitada literalmente. A preparação da IDE e da ferramenta gráfica está no [README](../README.md). Para executar somente pelo console, use, na raiz do projeto:
 
@@ -196,13 +196,13 @@ O mapa, as mensagens e os indicadores corresponderam ao estado do programa. Os 2
 
 Abrir o Bitmap Display enquanto o programa aguardava entrada bloqueou a IDE. O diagnóstico identificou uma disputa interna do MARS entre a simulação e a interface, sem relação com o código MIPS. Enquanto o console ainda respondia, foi possível enviar `Q`, abrir e conectar a ferramenta, usar Run > Reset e executar novamente. Se a IDE já estiver bloqueada, a orientação é reabri-la e preparar o display antes do Go; a recuperação por menu nessa condição não foi verificada.
 
-O Reset do Bitmap Display apagou apenas a imagem. A consulta `E` preservou os dados, mas não refez o desenho; um movimento válido o restaurou. Em velocidade reduzida, os laços demoraram a completar o aviso; voltar à velocidade máxima concluiu o desenho e liberou a próxima entrada. As medidas auxiliares de tempo estão no JSON da IDE e não representam um estudo de desempenho ou cintilação.
+O Reset do Bitmap Display apagou apenas a imagem. A consulta `E` preservou os dados, mas não refez o desenho; um movimento válido o restaurou. Em velocidade reduzida, os laços demoraram a completar o aviso; voltar à velocidade máxima concluiu o desenho e liberou a próxima entrada.
 
 ## Evidências e privacidade
 
 As imagens em [evidencias](evidencias/) são capturas reais do Bitmap Display. Nas capturas completas da GUI-04, a parte superior foi recortada para evitar a exposição do caminho pessoal exibido na barra de título, sem modificar o console, os registradores ou a área gráfica. As imagens originais foram mantidas fora do repositório público.
 
-As imagens iniciais de GUI-02 e GUI-03 são iguais, assim como as de inicialização e reinício de GUI-04. Elas foram mantidas porque documentam etapas ou cenários diferentes que chegam ao mesmo desenho. Não foi incluído dump bruto de threads. As cópias em escala de cinza foram usadas apenas para análise visual complementar.
+As capturas estão organizadas por etapa de desenvolvimento e registram os principais estados da interface. Imagens semelhantes foram mantidas quando documentam cenários distintos.
 
 ## Demonstração e roteiro de apresentação
 

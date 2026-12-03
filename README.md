@@ -1,6 +1,6 @@
 # CleanMIPS — Robô Aspirador
 
-O CleanMIPS é um simulador de robô aspirador em Assembly MIPS, executado no MARS 4.5. O usuário movimenta o robô por um ambiente 6×6, limpa as células com sujeira e administra a bateria até concluir a missão ou ficar sem energia fora da base.
+O CleanMIPS é um simulador de robô aspirador em Assembly MIPS, executado no MARS 4.5. O usuário controla o robô em um ambiente 6×6, desviando de obstáculos e administrando a bateria. Durante o percurso, o robô limpa automaticamente as células com sujeira. O objetivo é concluir a limpeza e retornar à estação de recarga.
 
 O projeto foi desenvolvido por **Luiz Moloni e Breno Silveira** para a disciplina **Arquitetura e Organização de Computadores**, da **UNIFESP — ICT**, sob orientação da **Prof.ª Denise Stringhini**, no contexto do CRIATHON MIPS.
 
