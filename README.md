@@ -198,9 +198,36 @@ A caixa entre as barras começa em `PRONTO`. Bloqueio por parede ou borda mostra
 
 A visualização depende das dimensões e do endereço acima. A fonte é pequena e limitada às letras, dígitos e separador usados pelo painel, sem acentos ou minúsculas. Não há animações, temporizadores, sons ou controles gráficos. Use `E` para consultar também coordenadas, sujeiras restantes e percentual de limpeza. O programa continua funcionando pelo console quando a ferramenta está fechada.
 
-## Validação e limitações
+## Organização do código
+
+| Elemento | Responsabilidade |
+| :--- | :--- |
+| `src/mapa.asm` | Matriz 6×6, dimensões, posição do robô, bateria e contadores de limpeza |
+| `src/robo.asm` | Programa principal, menu, interação e procedimentos do simulador |
+| `ler_comando` | Leitura de uma linha com `syscall` e validação do formato da entrada |
+| `tentar_mover` | Movimentação, limites, obstáculos, consumo de energia e limpeza automática |
+| `verificar_fim` | Verificação das condições de vitória e derrota |
+| Procedimentos gráficos | Desenho do mapa, do robô, das barras, dos números e das mensagens do HUD |
+
+A implementação utiliza `syscall` para entrada e saída, desvios condicionais no menu e na movimentação e laços para percorrer a matriz e desenhar a interface. As instruções `lw` e `sw` acessam as variáveis de estado; `lbu` e `sb` leem e atualizam as células do mapa. Os procedimentos recebem parâmetros e retornam resultados em registradores, como `$a0` e `$v0`. As chamadas usam `jal` e o retorno, `jr $ra`; a pilha preserva o endereço de retorno e os registradores nas rotinas que necessitam desse recurso.
+
+O código possui **595 linhas de instruções MIPS, incluindo pseudoinstruções, e 13 procedimentos**, além do fluxo principal. A contagem exclui dados, diretivas, comentários, rótulos isolados e linhas vazias. Os parâmetros, retornos e critérios da contagem estão detalhados na [ficha técnica](docs/ficha-tecnica.md).
+
+## Testes
 
 Ao longo do desenvolvimento, utilizamos o MARS 4.5 para acompanhar o funcionamento do simulador pelo console e pelo Bitmap Display. Também foram realizados testes automatizados de integração e regressão, com 21 cenários funcionais, 26 gráficos e verificações de memória, registradores e pilha. As sequências, os resultados e as evidências estão em [docs/testes.md](docs/testes.md).
+
+Os três casos abaixo foram extraídos dos testes já registrados. Cada caso começa em uma nova execução, com bateria 30/30, posição (0,0) e oito sujeiras. Envie cada comando ou entrada em uma linha; uma linha vazia corresponde a pressionar Enter sem digitar. A notação `(A D) × 14` significa repetir o par quatorze vezes.
+
+| Caso | Entradas | Resultado esperado | Resultado observado |
+| :--- | :--- | :--- | :--- |
+| Funcionamento normal — U02-atualizacao | `D D E Q` | Robô em (0,2), bateria 28/30, uma célula limpa e saída voluntária | Consulta e HUD mostraram (0,2), 28/30 e limpeza 1/8; o programa encerrou com o relatório final |
+| Entrada inválida — U04-persistir | `S D`, depois `9`, `WW`, linha vazia, `E Q` | Rejeitar as entradas inválidas, mantendo (1,0), bateria 29/30 e o aviso de bloqueio; permitir consulta e saída | Entradas rejeitadas, estado e `TRAVADO` preservados; consulta e saída funcionaram normalmente |
+| Situação limite — T02 | `D D`, depois `(A D) × 14` | Bateria zero fora da base e derrota automática | O programa encerrou em (0,2), com bateria 0/30, limpeza 1/8, mensagem `DERROTA` no HUD e relatório no console |
+
+Os demais cenários, incluindo vitória, recarga e bordas, estão em [docs/testes.md](docs/testes.md), com links para as capturas e os resultados.
+
+## Limitações conhecidas
 
 A execução documentada ocorreu em Linux. As instruções para Windows estão disponíveis, mas não foram verificadas nessa plataforma. Para utilizar a interface gráfica, conecte o Bitmap Display antes de iniciar o programa, evitando o bloqueio observado no MARS.
 
@@ -232,3 +259,18 @@ projeto-AOC/
 ## Vídeo de demonstração
 
 [Demonstração CleanMIPS](https://youtu.be/s2K3U4t1O3A)
+
+## Participação dos integrantes
+
+O desenvolvimento foi realizado predominantemente em conjunto. Dentro dessa colaboração, as principais responsabilidades foram distribuídas da seguinte forma:
+
+| Integrante | Principais responsabilidades |
+| :--- | :--- |
+| Breno Silveira | Estruturação inicial do repositório, implementação da movimentação do robô, preparação do ambiente e estruturação da interface gráfica, além da produção do vídeo de apresentação |
+| Luiz Moloni | Implementação do menu interativo, do mapa e da exibição de seus elementos, condição de vitória, correção de bugs, incluindo o controle de bateria e a recarga, e continuidade da interface gráfica |
+
+## Uso de IA e outras fontes
+
+Utilizamos o Codex como ferramenta de apoio em partes da implementação, na revisão do código e na elaboração dos testes, incluindo componentes gráficos. As contribuições incorporadas foram verificadas no MARS 4.5 por meio dos testes de integração e regressão, com conferência de memória, registradores e imagens. Um exemplo foi a correção do alinhamento da pilha em `tentar_mover`. O registro completo está em [docs/uso-ia.md](docs/uso-ia.md).
+
+Os materiais consultados incluem o [manual do MARS](https://dpetersanderson.github.io/Help/MarsHelpCommand.html) e as documentações de Java e Git indicadas nas instruções de instalação deste README.
